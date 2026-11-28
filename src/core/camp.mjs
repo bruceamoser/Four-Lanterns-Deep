@@ -13,6 +13,7 @@ import {
 } from "./fierceness.mjs";
 import { Random, distance, key, lineOfSight } from "./dungeon.mjs";
 import { BASIC_SUPPLIES } from "./supply-stock.mjs";
+import { atlasPartyLevel, creatureInstance } from "./creature-traits.mjs";
 import { CREATURE_ROSTER } from "./creature-roster.mjs";
 
 export const CAMP_DUTIES = Object.freeze([
@@ -367,14 +368,7 @@ export const campMethods = {
         ...p,
         id: `camp-${this.map.campSerial}-${c.elapsed}-${i}`,
         group: 10000 + this.map.campSerial,
-        type: r.id,
-        name: r.name,
-        hp: r.hp.max,
-        maxHp: r.hp.max,
-        cv: r.cv,
-        stability: r.defenses.stability,
-        conditions: [],
-        ammunition: 6,
+        ...creatureInstance(r, rng, this.campaign.depth, atlasPartyLevel(this.party), 30),
       };
     });
   },

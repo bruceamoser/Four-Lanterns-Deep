@@ -1,3 +1,4 @@
+import { verifyLinearAtlas } from "./linear-atlas-check.mjs";
 import {verifyDeedsDelve} from "./deeds-delve-check.mjs";
 import { verifyBestiaryPreview } from "./bestiary-preview-check.mjs";
 import { verifyCreaturePilots } from "./creature-pilots-check.mjs";
@@ -117,6 +118,7 @@ try {
   const runCheck = async (fn) => {
     if (!selectedChecks || selectedChecks.includes(fn.name)) await fn(w);
   };
+  await runCheck(verifyLinearAtlas);
   await runCheck(verifyDeedsDelve);
   await runCheck(verifyEquipmentBonuses);
   await runCheck(verifyAreaArrows);

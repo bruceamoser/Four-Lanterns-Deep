@@ -1,5 +1,9 @@
 # Current working progress
 
+## November 28 — Creature depth and desktop updates
+
+Working branch `codex/bestiary-depth-and-vitals` from `e9bc4bb`. The new hero curves, saved-hero conversion, all 58 species, encounter budgets and save-gated updater are implemented. Packaging and installer verification are in progress. [Handoff](handoffs/2026-11-28-bestiary-vitals.md) · [Measured progression](../bestiary-progression.md).
+
 ## November 28 — Stable release 0.10.0
 
 [Four Lanterns Deep 0.10.0 — The Living Atlas](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/tag/v0.10.0) is the latest public release. Tag `v0.10.0` points to `23889416d3869fe298e2df2c894eef09b7dde093`. The AppImage, installed Debian package and installed Windows build passed the [finished installer checks](https://github.com/bruceamoser/Four-Lanterns-Deep/actions/runs/46172165774). All eleven public assets matched the published checksums. An unmodified 0.9.0 AppImage downloaded the update from the public feed.

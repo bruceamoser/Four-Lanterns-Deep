@@ -1,3 +1,4 @@
+import { CREATURE_TRAITS } from "./core/creature-traits.mjs";
 import {digitalEquivalent} from "./core/experience.mjs";
 import { trainingTarget } from "./core/experience.mjs";
 import { DELVE_FINDS, bottleNames } from "./core/delve-finds.mjs";
@@ -86,7 +87,7 @@ const entry = document.createElement("div");
 entry.id = "entry-screen";
 document.body.classList.add("enter-pending");
 document.body.append(entry);
-entry.innerHTML = `<div class="loading-screen"><div class="loading-logo"><img class="loading-seal" src="/art/four-lanterns-logo-v2.png" alt="Four Lanterns Deep" width="1536" height="1024"><div class="logo-light-effects" aria-hidden="true">${logoLights.map(([x, y, size, duration], i) => `<i class="logo-flame-glow" style="left:${x}%;top:${y}%;--glow-size:${size}%;--flicker-time:${duration}s;--flicker-delay:-${i * 0.73}s"></i>${Array.from({ length: 3 }, (_, j) => `<i class="logo-ember" style="left:${x}%;top:${y}%;--ember-delay:-${i + j * 1.2}s;--ember-time:${3.5 + j * 0.8}s;--ember-drift:${(j - 1) * 16 + 5}px;--ember-rise:${35 + i * 5}px"></i>`).join("")}`).join("")}</div></div><h1 class="loading-accessible-title">Four Lanterns Deep</h1><div class="eyebrow">DEEDS OF LEGEND</div><div class="loading-rule" aria-hidden="true"></div><p role="status">Lighting the way beneath Greyhaven…</p><button id="enter-game" class="primary" disabled>Preparing the expedition…</button><small class="entry-key-hint">ENTER / SPACE / CLICK</small></div>`;
+entry.innerHTML = `<div class="loading-screen"><div class="loading-logo"><img class="loading-seal" src="/art/four-lanterns-logo-v2.png" alt="Four Lanterns Deep" width="1536" height="1024"><div class="logo-light-effects" aria-hidden="true">${logoLights.map(([x, y, size, duration], i) => `<i class="logo-flame-glow" style="left:${x}%;top:${y}%;--glow-size:${size}%;--flicker-time:${duration}s;--flicker-delay:-${i * 0.73}s"></i>${Array.from({ length: 3 }, (_, j) => `<i class="logo-ember" style="left:${x}%;top:${y}%;--ember-delay:-${i + j * 1.2}s;--ember-time:${3.5 + j * 0.8}s;--ember-drift:${(j - 1) * 16 + 5}px;--ember-rise:${35 + i * 5}px"></i>`).join("")}`).join("")}</div></div><h1 class="loading-accessible-title">Four Lanterns Deep</h1><div class="eyebrow">DEEDS OF LEGEND</div><div class="loading-rule" aria-hidden="true"></div><p role="status">Lighting the way beneath Greyhaven…</p><button id="enter-game" class="primary" disabled>Preparing the expedition…</button><small class="entry-key-hint">ENTER / SPACE / CLICK</small><button id="entry-update" hidden></button></div>`;
 let entered = false,
   entryReady = false,
   hudArt,
@@ -105,10 +106,13 @@ function enterGame() {
   showSupplyNotice();
 }
 entry.querySelector("#enter-game").onclick = enterGame;
+const entryUpdate = entry.querySelector("#entry-update");
+entryUpdate.onclick = () => attempt(() => updateStatus?.phase === "downloaded"
+  ? window.desktop.updates.install() : window.desktop.updates.check());
 document.addEventListener(
   "keydown",
   (e) => {
-    if (!entered && ["Enter", "Space"].includes(e.code)) {
+    if (!entered && e.target !== entryUpdate && ["Enter", "Space"].includes(e.code)) {
       e.preventDefault();
       e.stopImmediatePropagation();
       enterGame();
@@ -235,7 +239,7 @@ async function init() {
         hint.style.left = `${Math.min(innerWidth - 250, event.clientX + 18)}px`;
         hint.style.top = `${Math.max(12, Math.min(innerHeight - 75, event.clientY - 65))}px`;
       } else if (creature && !modal.children.length) {
-        hint.innerHTML = `<strong>${esc(creature.name)}${creature.boss ? " · GUARDIAN" : ""}</strong><small>${creature.hp}/${creature.maxHp} HP · CV ${creature.cv ?? 8} · SHIFT-CLICK TO INSPECT</small>`;
+        hint.innerHTML = `<strong>${esc(creature.name)}${creature.boss ? " · GUARDIAN" : ""}</strong>${creature.traits?.length ? `<small>${creature.traits.map(id => esc(CREATURE_TRAITS[id]?.name)).join(" · ")}</small>` : ""}<small>${creature.hp}/${creature.maxHp} HP · CV ${creature.cv ?? 8} · SHIFT-CLICK TO INSPECT</small>`;
         hint.style.left = `${Math.min(innerWidth - 300, event.clientX + 18)}px`;
         hint.style.top = `${Math.max(12, event.clientY - 65)}px`;
       } else if (p && !modal.children.length && game.mode !== "town") {
@@ -608,7 +612,7 @@ function render() {
     h = game.active,
     c = game.campaign;
   const clock = game.clock();
-  const header = `<div class="topbar"><div class="brand"><img src="/art/four-lanterns-icon-v2.png" alt="Four Lanterns Deep seal"><span class="brand-title">Four Lanterns<br>Deep</span><small>DEEDS OF LEGEND</small></div><div class="header-center"><div class="location"><div class="eyebrow">${town ? "THE LAST LIGHT ABOVE" : "THE DROWNED RELIQUARY"}</div><h2>${town ? "Greyhaven" : `Depth ${c.depth} · ${c.depth % 5 === 0 ? "Guardian’s Domain" : "The Old Crypt"}`}</h2>${town ? "" : fiercenessIndicator(game.locationFierceness())}</div><div class="header-clock"><span>Day ${clock.day}</span><b>${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}</b></div></div><div class="top-tools">${["town", "exploration"].includes(game.mode) ? button("Supplies", "supplies") : ""}<button data-action="settings" class="settings-gear icon-button" aria-label="Settings" aria-expanded="${settingsOpen}" aria-controls="settings-menu">${icon("settings")}${updateStatus?.phase === "downloaded" ? '<i class="update-dot"></i>' : ""}</button><nav id="settings-menu" aria-label="Game settings" ${settingsOpen ? "" : "hidden"}>${button("Camp & supplies", "camp")}${button("Bestiary", "bestiary")}${button("Save", "save")}${button("Runs", "runs")}${window.desktop?.updates ? button(updateStatus?.phase === "downloaded" ? "Update ready" : "Updates", "updates") : ""}${button("Challenge", "challenge")}${button("Sound", "sound")}${button("Help", "help")}${!town ? button(`${mapVisible ? "Hide" : "Show"} map · Tab`, "toggle-map") + button(`${journalVisible ? "Hide" : "Show"} journal · J`, "toggle-journal") : ""}</nav></div></div>`;
+  const header = `<div class="topbar"><div class="brand"><img src="/art/four-lanterns-icon-v2.png" alt="Four Lanterns Deep seal"><span class="brand-title">Four Lanterns<br>Deep</span><small>DEEDS OF LEGEND</small></div><div class="header-center"><div class="location"><div class="eyebrow">${town ? "THE LAST LIGHT ABOVE" : "THE DROWNED RELIQUARY"}</div><h2>${town ? "Greyhaven" : `Depth ${c.depth} · ${c.depth % 5 === 0 ? "Guardian’s Domain" : "The Old Crypt"}`}</h2>${town ? "" : fiercenessIndicator(game.locationFierceness())}</div><div class="header-clock"><span>Day ${clock.day}</span><b>${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}</b></div></div><div class="top-tools"><button data-action="update-ready" ${updateStatus?.phase === "downloaded" ? "" : "hidden"}>Install update</button>${["town", "exploration"].includes(game.mode) ? button("Supplies", "supplies") : ""}<button data-action="settings" class="settings-gear icon-button" aria-label="Settings" aria-expanded="${settingsOpen}" aria-controls="settings-menu">${icon("settings")}${updateStatus?.phase === "downloaded" ? '<i class="update-dot"></i>' : ""}</button><nav id="settings-menu" aria-label="Game settings" ${settingsOpen ? "" : "hidden"}>${button("Camp & supplies", "camp")}${button("Bestiary", "bestiary")}${button("Save", "save")}${button("Runs", "runs")}${window.desktop?.updates ? button(updateStatus?.phase === "downloaded" ? "Update ready" : "Updates", "updates") : ""}${button("Challenge", "challenge")}${button("Sound", "sound")}${button("Help", "help")}${!town ? button(`${mapVisible ? "Hide" : "Show"} map · Tab`, "toggle-map") + button(`${journalVisible ? "Hide" : "Show"} journal · J`, "toggle-journal") : ""}</nav></div></div>`;
   townView.setActive(town, game.party);
   townView.party.visible = game.mode === "town";
   scene.renderEnabled = !town;
@@ -794,6 +798,7 @@ function action(a, arrived = false) {
     case "help":
       help();
       break;
+    case "update-ready":
     case "updates":
       updatesScreen();
       break;
@@ -1403,6 +1408,14 @@ function audioSettings() {
 function receiveUpdateStatus(status) {
   const previous = updateStatus?.phase;
   updateStatus = status;
+  entryUpdate.hidden = !["downloading", "downloaded", "saving", "installing", "error"].includes(status.phase);
+  entryUpdate.disabled = !["downloaded", "error"].includes(status.phase);
+  entryUpdate.textContent = status.phase === "downloaded" ? `Install ${status.next} & restart`
+    : status.phase === "error" ? "Update failed · Retry"
+    : status.phase === "downloading" ? `Downloading update · ${Math.floor(status.percent ?? 0)}%` : "Preparing update…";
+  entryUpdate.title = status.error ?? "";
+  const ready = ui.querySelector('[data-action="update-ready"]');
+  if (ready) ready.hidden = status.phase !== "downloaded";
   if (status.phase === "error" && previous === "installing" && !runsOpen)
     game.resume();
   const control = ui.querySelector('[data-action="updates"]');
@@ -1433,16 +1446,16 @@ function drawUpdateStatus() {
     downloading:
       "Downloading your update in the background. You can keep playing.",
     downloaded:
-      "Your update is ready. Save this journey and restart whenever you are ready.",
+      "Your update is ready. Restart now or quit normally to install after your journey saves.",
     saving: "Saving your journey before installing…",
-    installing: "Installing the update and restarting…",
+    installing: "Installing the update…",
     unsupported:
-      "This is a development build. Install the release version to receive updates in the game.",
+      "This launcher runs a source build. Open Four Lanterns Deep from your applications menu to use the installed release and its updater.",
     error:
       "The update could not finish. You can keep playing and try again later.",
   };
   modal.querySelector("#update-panel").innerHTML =
-    `<div class="update-version"><img src="/art/four-lanterns-icon-v2.png" alt=""><div><span class="eyebrow">FOUR LANTERNS DEEP · RELEASES</span><h3>Version ${esc(s.current ?? "—")}</h3>${s.next ? `<small>New release · ${esc(s.next)}</small>` : ""}</div></div><p role="status">${descriptions[s.phase] ?? descriptions.idle}</p>${s.phase === "downloading" ? `<progress max="100" value="${s.percent ?? 0}" aria-label="Update download progress"></progress><p>${Math.floor(s.percent ?? 0)}% downloaded</p>` : ""}${s.error ? `<p class="update-error">${esc(s.error)}</p>` : ""}<p class="update-note">Updates download automatically from our GitHub releases. Installation waits for you; saved journeys and heroes stay on this computer.</p><footer>${s.phase === "unsupported" ? "" : `<button id="check-update" ${busy || s.phase === "downloaded" ? "disabled" : ""}>Check for updates</button>`}${s.phase === "downloaded" ? '<button id="install-update" class="primary">Save & restart to install</button>' : ""}<button id="release-page">View releases</button></footer>`;
+    `<div class="update-version"><img src="/art/four-lanterns-icon-v2.png" alt=""><div><span class="eyebrow">FOUR LANTERNS DEEP · RELEASES</span><h3>Version ${esc(s.current ?? "—")}</h3>${s.next ? `<small>New release · ${esc(s.next)}</small>` : ""}</div></div><p role="status">${descriptions[s.phase] ?? descriptions.idle}</p>${s.phase === "downloading" ? `<progress max="100" value="${s.percent ?? 0}" aria-label="Update download progress"></progress><p>${Math.floor(s.percent ?? 0)}% downloaded</p>` : ""}${s.error ? `<p class="update-error">${esc(s.error)}</p>` : ""}<p class="update-note">Updates download automatically from our GitHub releases. Downloaded updates install after a successful save when you quit. Your journeys stay on this computer.</p><footer>${s.phase === "unsupported" ? "" : `<button id="check-update" ${busy || s.phase === "downloaded" ? "disabled" : ""}>Check for updates</button>`}${s.phase === "downloaded" ? '<button id="install-update" class="primary">Save & restart to install</button>' : ""}<button id="release-page">View releases</button></footer>`;
   const check = modal.querySelector("#check-update");
   if (check)
     check.onclick = () => attempt(() => window.desktop.updates.check());

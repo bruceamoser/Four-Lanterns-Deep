@@ -1,4 +1,5 @@
 import { creaturePreview } from "../view/creature-preview.mjs";
+import { CREATURE_TRAITS, SPECIES_TRAITS } from "../core/creature-traits.mjs";
 import { CREATURE_GOALS } from "../core/creature-ai.mjs";
 import { CREATURE_ROSTER } from "../core/creature-roster.mjs";
 import { esc, icon } from "./icons.mjs";
@@ -17,9 +18,9 @@ export function bestiaryScreen({ root, game, close, selectedId, assets }) {
   function draw() {
     const listScroll = root.querySelector(".creature-list")?.scrollTop ?? 0;
     const c = cards.find((c) => c.id === selected),
-      live = game.enemies.filter((e) => e.type === c.id && e.hp > 0),
+      live = game.enemies.filter((e) => game.mode !== "town" && e.type === c.id && e.hp > 0 && game.canSee(e)),
       look = CREATURE_ROSTER[c.id];
-    root.innerHTML = `<div class="veil"><section class="bestiary-window" role="dialog" aria-label="Dungeon bestiary"><header><div><span class="eyebrow">DEEDS OF LEGEND · FIELD GUIDE</span><h2>The things below</h2><p>${cards.length} dungeon creatures · Printed book statistics</p></div><button class="close icon-button" aria-label="Close">${icon("close")}</button></header><div class="bestiary-body"><aside><input id="creature-search" placeholder="Find a creature…" aria-label="Find a creature" value="${esc(query)}"><select id="creature-family" aria-label="Creature family"><option value="all">Every family</option>${[
+    root.innerHTML = `<div class="veil"><section class="bestiary-window" role="dialog" aria-label="Dungeon bestiary"><header><div><span class="eyebrow">DEEDS OF LEGEND · FIELD GUIDE</span><h2>The things below</h2><p>${cards.length} dungeon creatures · Base species statistics</p></div><button class="close icon-button" aria-label="Close">${icon("close")}</button></header><div class="bestiary-body"><aside><input id="creature-search" placeholder="Find a creature…" aria-label="Find a creature" value="${esc(query)}"><select id="creature-family" aria-label="Creature family"><option value="all">Every family</option>${[
       ...new Set(cards.map((c) => c.family)),
     ]
       .sort()
@@ -28,14 +29,14 @@ export function bestiaryScreen({ root, game, close, selectedId, assets }) {
       )
       .join(
         "",
-      )}</select><div class="creature-list"></div></aside><main><div class="creature-comparison"><figure><figcaption>Book illustration</figcaption><div class="creature-portrait"><img src="/vendor/hol/assets/bestiary/${c.id}.webp" alt="${esc(c.name)} book illustration"><span class="creature-cv">${c.cv}<small>COMBAT VALUE</small></span></div></figure><figure class="creature-model"><figcaption>In-game model</figcaption><div class="creature-model-stage"></div><div class="creature-model-tools"><select aria-label="Model animation"><option value="idle">Idle</option><option value="walk">Walk</option><option value="attack">Attack</option><option value="hit">Hit</option><option value="death">Fallen</option></select><button class="reset-creature-view">Reset view</button></div><small class="creature-model-hint">Drag to rotate · Scroll to zoom · ← / → rotate · + / − zoom</small></figure></div><span class="eyebrow">${esc(c.family)} · Appears from depth ${look.depth}</span><h2>${esc(c.name)}</h2><p>${esc(c.classification.role)}</p><div class="creature-stat-row"><span>HEALTH<b>${c.hp.max}</b></span><span>SPEED<b>${c.speed.ordinary}</b></span><span>STABILITY<b>${c.defenses.stability}</b></span></div><p><b>Resistances</b> · ${esc(c.resistances.sourceText)}<br><b>Immunities</b> · ${esc(c.immunities.join(", ") || "None")}<br><b>Evasion</b> · ${esc(c.defenses.evasion.sourceText)}<br><b>Threat</b> · ${esc(c.defenses.threat.sourceText)}</p><h3>Combat behavior</h3><p>${esc(CREATURE_GOALS[game.enemyPersonality({ type: c.id })])}</p><h3>Attacks</h3>${c.actions.main.actions
+      )}</select><div class="creature-list"></div></aside><main><div class="creature-comparison"><figure><figcaption>Book illustration</figcaption><div class="creature-portrait"><img src="/vendor/hol/assets/bestiary/${c.id}.webp" alt="${esc(c.name)} book illustration"><span class="creature-cv">${c.cv}<small>COMBAT VALUE</small></span></div></figure><figure class="creature-model"><figcaption>In-game model</figcaption><div class="creature-model-stage"></div><div class="creature-model-tools"><select aria-label="Model animation"><option value="idle">Idle</option><option value="walk">Walk</option><option value="attack">Attack</option><option value="hit">Hit</option><option value="death">Fallen</option></select><button class="reset-creature-view">Reset view</button></div><small class="creature-model-hint">Drag to rotate · Scroll to zoom · ← / → rotate · + / − zoom</small></figure></div><span class="eyebrow">${esc(c.family)} · Appears from depth ${look.depth}</span><h2>${esc(c.name)}</h2><p>${esc(c.classification.role)}</p><div class="creature-stat-row"><span>HEALTH<b>${c.hp.max}</b></span><span>SPEED<b>${c.speed.ordinary}</b></span><span>STABILITY<b>${c.defenses.stability}</b></span></div><p><b>Resistances</b> · ${esc(c.resistances.sourceText)}<br><b>Immunities</b> · ${esc(c.immunities.join(", ") || "None")}<br><b>Evasion</b> · ${esc(c.defenses.evasion.sourceText)}<br><b>Threat</b> · ${esc(c.defenses.threat.sourceText)}</p><h3>Dungeon variants</h3>${(SPECIES_TRAITS[c.id] ?? []).map(id => `<p><b>${esc(CREATURE_TRAITS[id].name)}</b> · ${esc(CREATURE_TRAITS[id].detail)}</p>`).join("")}<h3>Combat behavior</h3><p>${esc(CREATURE_GOALS[game.enemyPersonality({ type: c.id })])}</p><h3>Attacks</h3>${c.actions.main.actions
       .map(
         (a) =>
           `<article class="creature-action"><b>${esc(a.name)}</b><small>${esc(a.defense.sourceText)} defense</small><div>${["weak", "standard", "strong"].map((t) => `<span>${t.toUpperCase()}<strong>${esc(a.outcomes[t])}</strong></span>`).join("")}</div></article>`,
       )
       .join(
         "",
-      )}<p class="bestiary-note">The dungeon AI uses these attacks and a curated set of printed maneuvers and reactions. Alternate attacks and narrative traits remain tracked separately in the implementation coverage.</p>${live.length ? `<p>${live.length} living on this floor · ${live.map((e) => `${e.hp}/${e.maxHp} HP${e.boss ? " · Guardian" : ""}`).join(" / ")}</p>` : ""}</main></div></section></div>`;
+      )}<p class="bestiary-note">The dungeon AI uses these attacks and a curated set of printed maneuvers and reactions. Alternate attacks and narrative traits remain tracked separately in the implementation coverage.</p>${live.length ? `<p>${live.length} in sight · ${live.map((e) => `${(e.traits ?? []).map(id => esc(CREATURE_TRAITS[id]?.name)).join(" · ") || "Ordinary"} · ${e.hp}/${e.maxHp} HP · CV ${e.cv}${e.boss ? " · Guardian" : ""}`).join(" / ")}</p>` : ""}</main></div></section></div>`;
     const stage = root.querySelector(".creature-model-stage");
     stage.append(canvas);
     try {
@@ -66,7 +67,7 @@ export function bestiaryScreen({ root, game, close, selectedId, assets }) {
         .filter(
           (c) =>
             (family === "all" || family === c.family) &&
-            c.name.toLowerCase().includes(query.toLowerCase()),
+            [c.name, ...(SPECIES_TRAITS[c.id] ?? []).map(id => CREATURE_TRAITS[id].name)].some(name => name.toLowerCase().includes(query.toLowerCase())),
         )
         .map(
           (c) =>

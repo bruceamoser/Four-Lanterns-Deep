@@ -15,6 +15,13 @@ export async function verifyBestiaryPreview(page) {
   const canvas = guide.locator("canvas");
   await expect(canvas).toHaveAttribute("data-rendered", "true");
   const original = await canvas.elementHandle();
+  const search = guide.locator("#creature-search");
+  await search.fill("Plated");
+  await expect(guide.locator('[data-creature="creature-animated-armor"]')).toBeVisible();
+  await expect(guide.locator('[data-creature="creature-wolf"]')).toHaveCount(0);
+  await guide.locator('[data-creature="creature-animated-armor"]').click();
+  await expect(guide.locator("main")).toContainText("vulnerable to lightning");
+  await search.fill("");
   for (const [id, look] of Object.entries(CREATURE_ROSTER)) {
     await guide.locator(`button[data-creature="${id}"]`).click();
     await expect(canvas).toHaveAttribute("data-creature", id);

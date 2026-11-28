@@ -28,29 +28,35 @@ function createUpdates({ updater, version, supported, publish = () => {} }) {
   updater.on("update-downloaded", (info) =>
     set({ phase: "downloaded", next: info.version, percent: 100, error: null }),
   );
-  let busy = false;
+  let checking = null;
   return {
     status: () => ({ ...state }),
-    async check() {
+    check() {
+      if (checking) return checking;
       if (
         !supported ||
-        busy ||
         ["downloaded", "saving", "installing"].includes(state.phase)
       )
         return;
-      busy = true;
-      set({ phase: "checking", error: null, percent: 0 });
-      try {
-        await updater.checkForUpdates();
-        if (state.phase === "available") {
-          set({ phase: "downloading" });
-          await updater.downloadUpdate();
+      checking = Promise.resolve().then(async () => {
+        set({ phase: "checking", error: null, percent: 0 });
+        try {
+          await updater.checkForUpdates();
+          if (state.phase === "available") {
+            set({ phase: "downloading" });
+            await updater.downloadUpdate();
+          }
+          if (state.phase === "checking")
+            fail(
+              new Error("The release feed did not finish checking. Try again."),
+            );
+        } catch (error) {
+          fail(error);
+        } finally {
+          checking = null;
         }
-      } catch (error) {
-        fail(error);
-      } finally {
-        busy = false;
-      }
+      });
+      return checking;
     },
     prepareInstall() {
       if (state.phase !== "downloaded")
@@ -61,12 +67,13 @@ function createUpdates({ updater, version, supported, publish = () => {} }) {
       if (state.phase === "saving")
         set({ phase: "downloaded", error: message });
     },
-    installAfterSave() {
+    installAfterSave(restart = true) {
       if (state.phase !== "saving")
         throw new Error("The game must save before installing an update.");
       set({ phase: "installing" });
       try {
-        updater.quitAndInstall(false, true);
+        updater.autoRunAppAfterInstall = restart;
+        updater.quitAndInstall(!restart, restart);
       } catch (error) {
         fail(error);
       }

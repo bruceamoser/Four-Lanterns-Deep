@@ -1,5 +1,7 @@
 # Durable working decisions
 
+- November 28, 2026. Automatic Atlas growth caps at three ancestry/class HP increments and nine SP over 100 levels. All 58 species get two authored trait possibilities with readable counters and encounter-budget costs. Downloaded updates install after a confirmed save on normal quit. [Design and measured encounters](../bestiary-progression.md).
+
 - November 28, 2026. Food and water each roll once per hero per 24 hours of dungeon time. Torch fuel rolls each accumulated burning hour. Camp pauses both clocks. These replace the distance and stationary-work checks after playtesting found premature depletion. [Supply rules](../supplies.md)
 
 ## 2026-11-28 — Personal spellbooks and linear digital development

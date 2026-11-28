@@ -1,3 +1,4 @@
+import { traitAttackBanes } from "./creature-traits.mjs";
 import { distance, key, lineOfSight } from "./dungeon.mjs";
 import { leastCostPath, traversalCost } from "./movement.mjs";
 import { illuminated } from "./lighting.mjs";
@@ -170,7 +171,7 @@ export const creatureAiMethods = {
           ).length * 6;
       if (style === "controller" || style === "support")
         n += status(h, "dazed") || status(h, "paralyzed") ? -5 : 2;
-      return n;
+      return n + 4 * traitAttackBanes(this, e, h);
     };
     return targets.sort(
       (a, b) => score(b) - score(a) || a.id.localeCompare(b.id),
@@ -274,6 +275,7 @@ export const creatureAiMethods = {
           coneCells(p, h).some((c) => c.x === h.x && c.z === h.z))
           ? 20
           : -d * 2;
+      if (h && e.traits?.includes("flanker")) n += 4 * traitAttackBanes(this, e, h, p);
       if (ranged) n += Math.min(nearest, 3) * 3 - (nearest <= 1 ? 12 : 0);
       if (h && style === "pack" && d <= 1)
         n += this.enemies.some(

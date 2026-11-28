@@ -1,3 +1,12 @@
+**v0.10.1 — Hunters in the Deep**
+
+- Train through 100 levels with smaller automatic HP and SP gains. Your build and spell-capacity choices matter. Existing Atlas heroes keep their wounds and the proportion of their remaining resources.
+- All 58 species can develop dungeon traits. Break a flanking line, protect an isolated caster or exploit a plated foe with lightning. Hover over an enemy or search its trait in the bestiary.
+- Deep rooms spend their threat budget on traits and can contain one guardian species. A wolf using its movement maneuver now finishes its turn correctly.
+- The title screen and in-game header show when an update is ready. Restart immediately or quit normally to install it after the game saves.
+
+---
+
 **v0.10.0 — The Living Atlas**
 
 - Follow seven ordered stages on each discipline arm. Measured Cut becomes Sweeping Blade, then Iron Tempest. Its shortcut follows the technique as it improves.

@@ -95,7 +95,8 @@ app.whenReady().then(async () => {
   });
   let closing = false,
     readyToSave = false,
-    pendingUpdate = false,
+    pendingUpdate = null,
+    awaitingSave = false,
     updateTimer;
   const updates = createUpdates({
     updater: autoUpdater,
@@ -128,8 +129,10 @@ app.whenReady().then(async () => {
     trusted(event);
     if (!readyToSave)
       throw new Error("Wait for your journey to finish loading.");
+    if (awaitingSave) return;
     updates.prepareInstall();
-    pendingUpdate = true;
+    pendingUpdate = "restart";
+    awaitingSave = true;
     win.webContents.send("save:closing", "update");
   });
   ipcMain.on("save:ready", (event) => {
@@ -143,13 +146,25 @@ app.whenReady().then(async () => {
   win.on("close", (event) => {
     if (closing || !readyToSave) return;
     event.preventDefault();
+    if (awaitingSave) return;
+    awaitingSave = true;
+    if (updates.status().phase === "downloaded") {
+      updates.prepareInstall();
+      pendingUpdate = "quit";
+    }
     win.webContents.send("save:closing");
   });
   ipcMain.on("save:closed", (event) => {
     trusted(event);
+    // The run library also sends this acknowledgement directly after its own disk save.
+    if (!pendingUpdate && updates.status().phase === "downloaded") {
+      updates.prepareInstall();
+      pendingUpdate = "quit";
+    }
+    awaitingSave = false;
     if (pendingUpdate) {
-      closing = updates.installAfterSave();
-      pendingUpdate = false;
+      closing = updates.installAfterSave(pendingUpdate === "restart");
+      pendingUpdate = null;
       return;
     }
     closing = true;
@@ -157,7 +172,8 @@ app.whenReady().then(async () => {
   });
   ipcMain.on("save:failed", (event, message) => {
     trusted(event);
-    pendingUpdate = false;
+    awaitingSave = false;
+    pendingUpdate = null;
     updates.cancelInstall(
       `Your journey could not be saved: ${String(message).slice(0, 500)}`,
     );
