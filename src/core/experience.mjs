@@ -137,8 +137,18 @@ export const experienceMethods = {
         amount,
         `Overcame ${defeated.length} ${defeated.length === 1 ? "creature" : "creatures"}`,
       )
-    )
+    ) {
       this.map.xpClaims.push(...defeated.map((e) => `enemy:${e.id}`));
+      for (const hero of this.party) {
+        if (!linearHero(hero.draft) || hero.survival.status !== "active") continue;
+        const reserve = Math.ceil(hero.preview.summary.maximumSp / 2);
+        const recovered = Math.min(2, reserve - hero.sp);
+        if (recovered > 0) {
+          hero.sp += recovered;
+          this.note(hero.name + " catches their breath and regains " + recovered + " SP.");
+        }
+      }
+    }
   },
   bankTreasureXP() {
     const amount = this.campaign.pendingTreasureXP ?? 0;

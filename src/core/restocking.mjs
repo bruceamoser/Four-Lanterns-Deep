@@ -1,3 +1,4 @@
+import { linearHero } from "./deeds-development.mjs";
 import {
   BASIC_SUPPLIES,
   MATERIAL_STOCKS,
@@ -301,13 +302,16 @@ export const restockingMethods = {
           ? "These supplies are already full."
           : "Choose a capable companion's supply.",
       );
-    const after = SUPPLY_LADDER[SUPPLY_LADDER.indexOf(row.before) + 1];
+    const freshQuiver = linearHero(worker.draft) && spec.id === "arrows" && row.before === 0
+      && Math.max(worker.preview.state.ranks["discipline-marksmanship"] ?? 0, worker.preview.state.ranks["discipline-craft"] ?? 0) > 0;
+    const steps = freshQuiver ? 2 : 1;
+    const after = SUPPLY_LADDER[SUPPLY_LADDER.indexOf(row.before) + steps];
     return {
       spec,
       row,
       after,
       units: 0,
-      steps: 1,
+      steps,
       chance: this.campSupplyChance(worker, spec),
       worker: worker.heroId,
       bulkAdded: row.missing

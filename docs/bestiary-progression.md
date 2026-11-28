@@ -43,3 +43,5 @@ Run `node scripts/deeds-encounter-check.mjs --atlas` for the seeded four-hero do
 | 100 | Death Knight with sentry and archer | 14 | 13 | 8 / 9 |
 
 The Barrow Guard was the most dangerous encounter by first-hero loss. Each level-100 arm reached the round limit once. These are repeatable tactical scenarios. Item drops, player tactics and attrition over consecutive floors still need campaign playtesting.
+
+In 0.10.2, new Atlas floors start at a depth multiplier of 0.62 and add 0.024 per floor up to 1.20. The level taper, guardian and challenge modifiers still apply. [Consecutive-floor calibration](expedition-attrition.md).

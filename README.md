@@ -4,6 +4,8 @@ A four-hero expedition beneath Greyhaven, built on Deeds of Legend.
 
 A desktop, single-player, 3D isometric dungeon-delving RPG for four heroes, based on **Deeds of Legend**. Target: Linux and Windows, stylized dark fantasy, a persistent town, repeated descents and recoverable expedition losses.
 
+**v0.10.2 — The Long Descent.** Four-hero expeditions have gentler room pacing, limited SP recovery after victory and better field resupply. [Five-floor playtest](docs/expedition-attrition.md) · [Release notes](docs/release-notes.md)
+
 **v0.10.0 — The Living Atlas.** Follow 55 seven-stage technique arms across the disciplines, or study sections from 29 spellbooks. Each learned page goes straight into that hero’s personal book. Train through 100 levels in Greyhaven. [Atlas and progression](docs/linear-atlas.md)
 
 ## Working across local computers

@@ -377,14 +377,15 @@ export const recoveryMethods = {
     for (const key of ["burning", "freezing", "bleeding"]) {
       const e = plan.events.find((e) => e.condition === key);
       if (!e) continue;
-      this.suffer(
+      const amount = deedsHero(h.draft) ? (e.damage.subtotal ?? e.damage.total) : e.damage.total;
+      const {applied} = this.suffer(
         h,
-        deedsHero(h.draft) ? e.damage.subtotal : e.damage.total,
+        amount,
         key === "burning" ? "fire" : key === "freezing" ? "cold" : "physical",
         prior.find((c) => c.key === key)?.source,
       );
       this.note(
-        `${h.name}: ${deedsHero(h.draft) ? e.damage.subtotal : e.damage.total} ${key} damage; temporary severity decays afterward.`,
+        `${h.name}: ${applied} ${key} damage; temporary severity decays afterward.`,
       );
     }
   },
