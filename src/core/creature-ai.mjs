@@ -666,12 +666,10 @@ export const creatureAiMethods = {
       const result = this.R.classifyRoll(faces, attribute),
         outcome = action.outcomes[result.tier];
       const damage = this.R.damageEvent({
-        components: [
-          {
-            type: action.type,
-            amount: Number(outcome.match(/^\d+/)?.[0] ?? 0),
-          },
-        ],
+        components: action.type === "none" ? [] : [{
+          type: action.type,
+          amount: Number(outcome.match(/^\d+/)?.[0] ?? 0),
+        }],
         resistances: this.creatureResistances(target),
         weaknesses: this.creatureWeaknesses(target),
       });
@@ -777,7 +775,7 @@ export const creatureAiMethods = {
     ) {
       this.addCreatureCondition(h, "frightened", 1, e);
       chosen = "Rattle of the Grave";
-    } else if (can("Shoulder Through") && visible(h, 1)) {
+    } else if (can("Shoulder Through") && visible(h, 1) && distance(e, h) === 1) {
       this.forceMove(
         h,
         { x: Math.sign(h.x - e.x), z: Math.sign(h.z - e.z) },

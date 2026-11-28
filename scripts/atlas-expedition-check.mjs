@@ -128,6 +128,11 @@ g.checkSupply = (h, item, purpose, retained) => {
   counts[2] += Number(r.exhausted);
   return r;
 };
+const awardEncounter = g.awardEncounterXP.bind(g);
+g.awardEncounterXP = (ids) => {
+  row.beforeVictoryRecovery.push(g.party.map((h) => h.sp));
+  return awardEncounter(ids);
+};
 const originalPower = g.usePower.bind(g);
 g.usePower = (id, ...args) => {
   const h = g.active,
@@ -515,7 +520,13 @@ function makeCamp(why) {
   ];
   const entry = { why, before };
   row.camps.push(entry);
-  g.startCamp(Object.fromEntries(g.party.map((h, i) => [h.heroId, duties[i]])));
+  const archer = g.party[1].heroId;
+  const quiver = { heroId: archer };
+  g.startCamp(
+    Object.fromEntries(g.party.map((h, i) => [h.heroId, duties[i]])),
+    8,
+    { [archer]: [quiver, quiver] },
+  );
   for (let i = 0; i < 8; i++) {
     const event = g.campHour();
     if (event.interrupted) {
@@ -559,16 +570,27 @@ function baseVisit() {
   }
   const plan = g.departurePlan(8);
   if (!plan.reason) g.restockParty(8, plan.fingerprint);
-  else
-    for (const ref of g
+  else {
+    // Spend limited cash on the actual user's quiver first; smaller refills remain useful.
+    const archer = g.party[1].heroId;
+    const rows = g
       .supplyRows()
-      .filter((r) => r.before < 8)
-      .sort(
-        (a, b) => Number(b.supply === "arrows") - Number(a.supply === "arrows"),
-      )) {
-      const q = g.townRestockPlan(ref, 8);
-      if (!q.reason && q.price <= g.campaign.bank) g.restockInTown(ref, 8);
+      .filter(
+        (r) =>
+          r.before < 8 &&
+          (r.itemId || (r.hero === archer && r.supply === "arrows")),
+      );
+    const priority = (r) => Number(r.hero === archer && r.supply === "arrows");
+    for (const ref of rows.sort((a, b) => priority(b) - priority(a))) {
+      for (const die of [8, 6, 4].filter((d) => d > ref.before)) {
+        const q = g.townRestockPlan(ref, die);
+        if (!q.reason && q.price <= g.campaign.bank) {
+          g.restockInTown(ref, die);
+          break;
+        }
+      }
     }
+  }
   entry.after = snapshot();
   entry.balance = g.campaign.bank;
   if (reason()) {
@@ -637,6 +659,7 @@ function runFloor() {
     spSpent: 0,
     awakeSeconds: 0,
     afterFights: [],
+    beforeVictoryRecovery: [],
     supplies: {},
     camps: [],
     town: [],

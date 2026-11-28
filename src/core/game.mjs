@@ -1023,7 +1023,7 @@ export class Game {
     if (!plan.ready)
       throw new Error("This condition combination needs a duration ruling.");
     for (const event of plan.events) {
-      const damage = this.party.some(h=>deedsHero(h.draft)) ? event.damage.subtotal : event.damage.total;
+      const damage = this.party.some(h=>deedsHero(h.draft)) ? (event.damage.subtotal ?? event.damage.total) : event.damage.total;
       e.hp = Math.max(0,e.hp-damage);
       this.note(
         `${e.name}: ${damage} ${event.condition} damage at turn end.`,
@@ -1138,10 +1138,7 @@ export class Game {
     const outcome = action.outcomes[result.tier];
     const damage = (deedsHero(h.draft) ? deedsDamage : this.R.damageEvent)({
       components: [
-        {
-          type: action.type,
-          amount: Number(outcome.match(/^\d+/)?.[0] ?? 0),
-        },
+        ...(action.type === "none" ? [] : [{type: action.type, amount: Number(outcome.match(/^\d+/)?.[0] ?? 0)}]),
         ...(!opportunity && e.aiState?.fireBonus
           ? [{ type: "fire", amount: e.aiState.fireBonus }]
           : []),
@@ -1164,7 +1161,7 @@ export class Game {
     if (/Prone/i.test(outcome)) this.addCreatureCondition(h, "prone", 1, e);
     const push = Number(outcome.match(/(?:Push|Pull) (\d+)/i)?.[1] ?? 0),
       direction = /Pull/i.test(outcome) ? -1 : 1;
-    if (push)
+    if (push && distance(h, e) > 0)
       this.forceMove(
         h,
         {
@@ -1933,6 +1930,7 @@ export class Game {
             ? [6, 6, 6]
             : this.dice(),
     );
+    this.syncTorches();
     this.reverieOpening = false;
     this.campOpening = null;
     this.note(
@@ -2024,6 +2022,7 @@ export class Game {
       );
       this.mode = "exploration";
       this.encounter = null;
+      this.syncTorches();
       this.note(
         "The chamber falls silent. Make camp when the company needs sleep and recovery.",
       );

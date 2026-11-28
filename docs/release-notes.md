@@ -1,3 +1,14 @@
+**v0.10.2 — The Long Descent**
+
+- Atlas heroes catch their breath after a victory and regain up to 2 SP, up to half their spell pool. Camping and the inn can restore the rest.
+- Dungeon rooms build up more gradually across consecutive floors. Every fifth floor still has its guardian.
+- A trained archer or crafter can fletch a fresh d6 quiver at camp. A readied torch lights enemies just beyond a lit doorway. Temporary poison wears off during peaceful time and allows sleep.
+- Spider webs now slow their target reliably. Bleeding deals its proper damage, and a shieldguard can finish its turn when there is no room for a shove.
+
+[Four-hero expedition results](https://github.com/bruceamoser/Four-Lanterns-Deep/blob/main/docs/expedition-attrition.md)
+
+---
+
 **v0.10.1 — Hunters in the Deep**
 
 - Train through 100 levels with smaller automatic HP and SP gains. Your build and spell-capacity choices matter. Existing Atlas heroes keep their wounds and the proportion of their remaining resources.

@@ -5,10 +5,11 @@ import { surfaceAt } from "./battlefield.mjs";
 import { Random, key, distance, lineOfSight } from "./dungeon.mjs";
 import { CREATURE_ROSTER, BOSSES } from "./creature-roster.mjs";
 export { CREATURE_ROSTER };
-export function encounterBudget(levels, depth, difficulty = 1) {
+export function encounterBudget(levels, depth, difficulty = 1, atlas = false) {
   const party = levels.reduce((n, l) => n + (32 + 8 * Math.max(1, l)) / 4, 0);
   // Depth pressure is deliberately separate from the book's provisional party budget.
-  const pressure = Math.min(1.75, 0.75 + 0.1 * (Math.max(1, depth) - 1));
+  const descent = Math.max(0, depth - 1);
+  const pressure = atlas ? Math.min(1.20, 0.62 + 0.024 * descent) : Math.min(1.75, 0.75 + 0.1 * descent);
   return {
     party,
     pressure,
@@ -44,6 +45,7 @@ export function populateEncounters(
       map.depth,
       (bossRoom ? 1.5 : i === map.rooms.length - 1 ? 1.25 : 1) * setting.factor *
         (atlasLevel == null ? 1 : 1 - Math.min(0.25, (atlasLevel - 1) / 396)),
+      atlasLevel != null,
     );
     const unlock =
       map.depth +

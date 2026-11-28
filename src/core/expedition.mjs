@@ -190,7 +190,7 @@ export const expeditionMethods = {
     h.torch.held = !h.torch.held;
     this.syncTorches();
     this.note(
-      `${h.name} ${h.torch.held ? "readies a torch · one hand occupied; automatically lit only in darkness" : "stows the torch · hand freed"}.`,
+      `${h.name} ${h.torch.held ? "readies a torch · one hand occupied; lights dark ground and nearby opponents" : "stows the torch · hand freed"}.`,
     );
     this.emit("party");
     this.emit("change");
@@ -198,6 +198,10 @@ export const expeditionMethods = {
   syncTorches({ silent = false } = {}) {
     prepareExpedition(this.campaign);
     let changed = false;
+    const darkOpponents = this.mode === "combat" && this.encounter && this.party.some(h => h.torch.held)
+      ? this.enemies.filter(e => e.hp > 0 && this.encounter.roster.some(p => p.id === e.id && !p.withdrawn)
+        && !naturallyLit(this.map, e) && !magicallyLit(this.map, this.party, e))
+      : [];
     for (const h of this.party) {
       const before = h.torch.lit;
       const usedHands = h.preview.inventory.items
@@ -210,8 +214,8 @@ export const expeditionMethods = {
         h.torch.held &&
         supply &&
         this.mode !== "town" &&
-        !naturallyLit(this.map, h) &&
-        !magicallyLit(this.map, this.party, h)
+        ((!naturallyLit(this.map, h) && !magicallyLit(this.map, this.party, h)) ||
+          darkOpponents.some(e => distance(h, e) <= 5 && lineOfSight(this.map, h, e)))
       );
       changed ||= before !== h.torch.lit;
     }
@@ -222,6 +226,7 @@ export const expeditionMethods = {
     if (caster?.sustainedWard && (caster.powerTurn >= caster.sustainedWard.due || caster.survival.status !== "active")) this.endWard(caster);
     const round = this.encounter.round;
     this.encounter = this.R.finishTurn(this.encounter);
+    this.syncTorches();
     if (this.encounter.round !== round)
       this.advanceTime(EXPEDITION_TIME.combatRound, { provisions: true });
   },
@@ -375,10 +380,16 @@ export const expeditionMethods = {
       h.needs.ateAt += seconds;
       h.needs.drankAt += seconds;
     }
+    const elapsedMinutes = Math.floor((this.campaign.clockSeconds + seconds) / 60)
+      - Math.floor(this.campaign.clockSeconds / 60);
     this.campaign.clockSeconds += seconds;
     this.expireBattlefield();
     this.campaign.hours = Math.floor(this.campaign.clockSeconds / 3600);
     for (const h of this.party.filter((h) => h.survival.status !== "dead")) {
+      if (this.mode !== "combat" && elapsedMinutes &&
+          h.conditions.some(c => c.key === "poisoned" && c.persistence === "temporary")) {
+        h.conditions = this.R.reduceTemporary(h.conditions, "poisoned", elapsedMinutes);
+      }
       if (resting || this.mode === "town") {
         h.needs.ateAt += seconds;
         h.needs.drankAt += seconds;
@@ -440,7 +451,7 @@ export const expeditionMethods = {
     if (
       this.party.some((h) =>
         h.conditions.some((c) =>
-          ["burning", "bleeding", "freezing", "poisoned"].includes(c.key),
+          ["burning", "bleeding", "freezing"].includes(c.key) || (c.key === "poisoned" && c.persistence !== "temporary"),
         ),
       )
     )
