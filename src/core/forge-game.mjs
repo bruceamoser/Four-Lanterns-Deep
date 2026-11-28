@@ -91,6 +91,7 @@ export const forgeGameMethods = {
       );
       next.powerPendingManeuver = false;
     }
+    if (draft.forge.version === 3) next.vitalGrowthVersion = 2;
     next.preview = gearPreview(this.R, this.C, next);
     if (!next.preview.valid)
       throw new Error(next.preview.errors.map((e) => e.text).join("\n"));

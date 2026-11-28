@@ -120,8 +120,9 @@ test("all 100 trained levels use bounded growth, actual awards, and the same ten
     assert.equal(rulesLevel(d), 1 + Math.floor((l - 1) / 11));
     assert.equal(
       deedsVitals(d).maximumSp,
-      base.maximumSp + Math.floor((2 * (l - 1)) / 11),
+      base.maximumSp + Math.floor((l - 1) / 11),
     );
+    assert.equal(deedsVitals(d).maximumHp, base.maximumHp + Math.floor((l - 1) * 6 / 33));
     if (l < 100) assert.ok(digitalXPForLevel(l + 1) > digitalXPForLevel(l));
   }
   assert.equal(forgeCharacter(d, C).valid, true);
@@ -145,7 +146,8 @@ test("adoption retains lifetime XP, earned progress, identity and inventory; ord
   assert.equal(rebuilt.heroId, old.heroId);
   assert.equal(rebuilt.xp, h.xp);
   assert.equal(trainingTarget(rebuilt), 23);
-  assert.equal(rebuilt.preview.summary.maximumHp, h.preview.summary.maximumHp);
+  assert.equal(rebuilt.preview.summary.maximumHp, h.preview.summary.maximumHp - 8);
+  assert.equal(rebuilt.survival.hp, rebuilt.preview.summary.maximumHp);
   assert.deepEqual(
     rebuilt.preview.inventory.items.map((i) => i.instanceId),
     h.preview.inventory.items.map((i) => i.instanceId),
@@ -168,7 +170,7 @@ test("every purchased spell page resolves through the game casting authority wit
         ([n]) => n === p.page,
       );
       assert.equal(p.spCost, printed[2], id);
-      h.sp = h.preview.summary.maximumSp - 6;
+      h.sp = Math.max(p.spCost, h.preview.summary.maximumSp - 6);
       ally.sp = 2;
       ally.survival.hp = 1;
       for (const key of ["poisoned", "dazed", "burning", "slowed"])

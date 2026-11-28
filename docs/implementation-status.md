@@ -1,5 +1,9 @@
 # Four Lanterns Deep — implementation status
 
+## 0.10.1 Creature depth
+
+All 58 species have depth- and party-sensitive tactical variants. Atlas durability, compatibility, counters and encounter results are recorded in [Creature depth and the 100-level Atlas](bestiary-progression.md).
+
 ## 0.10.0 Living Atlas
 
 Twenty-one disciplines offer 55 seven-stage technique arms and 29 seven-section source books. Studying a section adds its pages to the hero’s personal spellbook. The 100-level digital edition, numerical tuning, executable catalogue and migration are described in [The Living Atlas](linear-atlas.md).

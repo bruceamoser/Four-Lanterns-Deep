@@ -5707,6 +5707,11 @@ body:has(#modal-root > *) .combat-float { visibility: hidden; }
 .enter-pending #world {
   visibility: hidden !important;
 }
+#entry-update:not([hidden]) {
+  display: block;
+  margin: 12px auto 0;
+  color: var(--gold);
+}
 #enter-game {
   display: block;
   min-width: 230px;

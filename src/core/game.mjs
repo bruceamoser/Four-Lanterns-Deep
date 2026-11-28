@@ -2,7 +2,7 @@ import { techniqueMethods } from "./deeds-techniques.mjs";
 import { furnishDelve, vaultMethods } from "./deeds-vault.mjs";
 import { deedsDamage, coverBetween } from "./deeds-damage.mjs";
 import { deedsCareMethods, deathBand } from "./deeds-care.mjs";
-import { deedsHero, rulesLevel } from "./deeds-development.mjs";
+import { deedsHero, rulesLevel, migrateAtlasVitals } from "./deeds-development.mjs";
 import { discoveryMethods } from "./discoveries.mjs";
 import { strongest, weaponBonus } from "./equipment-bonuses.mjs";
 import { creatureAiMethods } from "./creature-ai.mjs";
@@ -48,6 +48,7 @@ import {
   slotOf,
   activeItemEffects,
 } from "./treasure.mjs";
+import { atlasPartyLevel, traitSpeed } from "./creature-traits.mjs";
 import { populateEncounters, bestiaryMethods } from "./bestiary.mjs";
 import {
   movementBlockers,
@@ -126,6 +127,7 @@ export class Game {
     const hero = {
       id: `hero-${index}`,
       heroId: crypto.randomUUID(),
+      vitalGrowthVersion: 2,
       xp: heroThreshold(draft)(draft.progression?.level ?? 1),
       xpHistory: [],
       draft: structuredClone(draft),
@@ -248,6 +250,8 @@ export class Game {
       const p = gearPreview(this.R, this.C, h);
       if (!p.valid)
         throw new Error("A saved hero no longer passes character validation.");
+      this.R.validateSurvival(h.survival);
+      migrateAtlasVitals(h, p.summary);
       if (p.summary.maximumSp !== undefined &&
           (!Number.isSafeInteger(h.sp) || h.sp < 0 || h.sp > p.summary.maximumSp))
         throw new Error("Saved Spell Points are outside this hero's capacity.");
@@ -513,6 +517,7 @@ export class Game {
           .filter((h) => h.survival.status !== "dead")
           .map((h) => rulesLevel(h.draft)),
         this.campaign.challenge ?? "standard",
+        atlasPartyLevel(this.party),
       );
     if (
       !saved ||
@@ -992,7 +997,7 @@ export class Game {
     if (summary.grappled.rating) return 0;
     return Math.max(
       0,
-      (this.creature(e)?.speed.ordinary ?? 5) -
+      (this.creature(e)?.speed.ordinary ?? 5) + traitSpeed(e) -
         summary.slowed.rating -
         (summary.prone.active ? 2 : 0),
     );
@@ -1000,7 +1005,7 @@ export class Game {
   finishEnemyConditions(e) {
     // Sentries stand before acting when prone; this spends two movement squares.
     if (
-      (this.creature(e)?.speed.ordinary ?? 5) -
+      (this.creature(e)?.speed.ordinary ?? 5) + traitSpeed(e) -
         this.R.conditionSummary(e.conditions ?? []).slowed.rating >=
       2
     )
@@ -2176,7 +2181,7 @@ export class Game {
       this.enemyTravel(e, h, points);
     } else {
       if (!h && this.enemySearchBlood(e)) return;
-      this.enemyTacticalManeuver(e, h);
+      if (this.enemyTacticalManeuver(e, h)) return;
       this.enemyCare(e);
       this.finishEnemyTurn(e);
     }

@@ -77,3 +77,12 @@ test("a current release never downloads or offers to install", async () => {
   assert.throws(() => updates.prepareInstall());
   assert.deepEqual(calls, []);
 });
+
+test("normal quit installs silently and leaves the game closed after the acknowledged save", async () => {
+  const { updates, updater, calls } = fixture();
+  await updates.check();
+  updates.prepareInstall();
+  assert.equal(updates.installAfterSave(false), true);
+  assert.deepEqual(calls.at(-1), ["install", true, false]);
+  assert.equal(updater.autoRunAppAfterInstall, false);
+});

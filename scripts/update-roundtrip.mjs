@@ -12,7 +12,8 @@ import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { chromium, expect } from "@playwright/test";
-const [oldImage, newImage] = process.argv.slice(2).map((p) => path.resolve(p));
+const onQuit = process.argv.includes("--on-quit");
+const [oldImage, newImage] = process.argv.slice(2,4).map((p) => path.resolve(p));
 const { version } = JSON.parse(
   await fs.readFile(new URL("../package.json", import.meta.url), "utf8"),
 );
@@ -122,6 +123,8 @@ try {
     AppImageUpdater.prototype.checkForUpdates = function (...args) {
     this.setFeedURL({provider:'generic',url:'http://127.0.0.1:${server.address().port}'});
     this.disableDifferentialDownload = true;
+    // Exercise the candidate's new close path using its real installer as the payload.
+    if (${onQuit}) this.currentVersion = new this.currentVersion.constructor("0.0.1");
     // Observe the real restarted release; only diagnostic flags/stdio differ.
     this.spawnLog = async (file, args, env) => {
       const fs = process.mainModule.require('node:fs');
@@ -137,6 +140,36 @@ try {
     log.match(/DevTools listening on (ws:\/\/\S+)/)[1],
   );
   const page = browser.contexts()[0].pages()[0];
+  if (onQuit) {
+    const titleUpdate = page.locator("#entry-update");
+    await expect(titleUpdate).toHaveText(/Update failed/, {timeout:90000});
+    badChecksum = false;
+    await titleUpdate.click();
+    await expect(titleUpdate).toHaveText(`Install ${version} & restart`, { timeout:90000 });
+    await waitForGame(page);
+    await expect(page.getByRole("button",{name:"Install update",exact:true})).toBeVisible();
+    const slot = await page.evaluate(() => {
+      const {library, game} = window.__ddd;
+      window.testWrite = library.write;
+      library.write = async () => { throw new Error("Simulated disk full"); };
+      game.campaign.bank = 24680;
+      return library.active;
+    });
+    const before = (await fs.stat(installed)).ino;
+    const closeWindow = "process.mainModule.require('electron').BrowserWindow.getAllWindows()[0].close()";
+    await evaluate(closeWindow);
+    await expect.poll(() => page.evaluate(() => window.desktop.updates.status())).toMatchObject({phase:"downloaded",error:expect.stringContaining("disk full")});
+    expect((await fs.stat(installed)).ino).toBe(before);
+    await page.evaluate(() => { window.__ddd.library.write = window.testWrite; });
+    await evaluate(closeWindow);
+    await expect.poll(() => browser.isConnected(), {timeout: 60000}).toBe(false);
+    expect((await fs.stat(installed)).ino).not.toBe(before);
+    expect(createHash("sha512").update(await fs.readFile(installed)).digest("base64")).toBe(sha512);
+    const record=JSON.parse(await fs.readFile(path.join(userData,"runs",slot+".json"),"utf8"));
+    expect(JSON.parse(record.text).campaign.bank).toBe(24680);
+    expect(await fs.stat(restartLog).then(()=>true,()=>false)).toBe(false);
+    console.log("Automatic title-screen check, checksum rejection, retry, failed-save protection and install on normal quit passed; no relaunch.");
+  } else {
   await waitForGame(page);
   await settingsAction(page, "Updates");
   await page.evaluate(() => window.desktop.updates.check());
@@ -235,6 +268,7 @@ try {
   console.log(
     `Real AppImage download, verified replacement, restart into ${version}, ${oldSave.version === 1 ? "with earlier save preservation and fresh-rule journey creation" : "with the compatible journey and vault balance preserved"} passed.`,
   );
+  }
 } catch (error) {
   console.error(log, await fs.readFile(restartLog, "utf8").catch(() => ""));
   throw error;

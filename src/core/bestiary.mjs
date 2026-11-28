@@ -1,3 +1,4 @@
+import { creatureInstance, traitDefenses, traitAttackBanes } from "./creature-traits.mjs";
 import { protectCondition } from "./equipment-bonuses.mjs";
 import { challenge } from "./challenge.mjs";
 import { surfaceAt } from "./battlefield.mjs";
@@ -20,6 +21,7 @@ export function populateEncounters(
   catalog,
   levels,
   challengeId = "standard",
+  atlasLevel = null,
 ) {
   const setting = challenge(challengeId);
   const rng = new Random(map.seed + map.depth * 4373),
@@ -40,7 +42,8 @@ export function populateEncounters(
     const budget = encounterBudget(
       levels,
       map.depth,
-      (bossRoom ? 1.5 : i === map.rooms.length - 1 ? 1.25 : 1) * setting.factor,
+      (bossRoom ? 1.5 : i === map.rooms.length - 1 ? 1.25 : 1) * setting.factor *
+        (atlasLevel == null ? 1 : 1 - Math.min(0.25, (atlasLevel - 1) / 396)),
     );
     const unlock =
       map.depth +
@@ -62,11 +65,13 @@ export function populateEncounters(
       : null;
     const keeper = room.vault && records.find(c=>c.id==="creature-kobold-trapkeeper");
     const chosen = boss ? [boss] : keeper ? [keeper] : [];
-    let total = chosen[0]?.cv ?? 0;
+    const instances = chosen.map(c => creatureInstance(c, rng, map.depth, atlasLevel, budget.target, !!boss));
+    let total = instances[0]?.cv ?? 0;
     while (chosen.length < setting.count) {
       const choices = pool.filter(
         (c) =>
           c.cv + total <= budget.target &&
+          !(atlasLevel != null && BOSSES.includes(c.id) && chosen.some(x => BOSSES.includes(x.id))) &&
           chosen.filter((x) => x.id === c.id).length < setting.copies &&
           !(
             chosen.some((x) =>
@@ -79,7 +84,9 @@ export function populateEncounters(
       const top = choices.sort((a, b) => a.cv - b.cv),
         pick = top[rng.int(0, top.length - 1)];
       chosen.push(pick);
-      total += pick.cv;
+      const instance = creatureInstance(pick, rng, map.depth, atlasLevel, budget.target - total);
+      instances.push(instance);
+      total += instance.cv;
     }
     const cells = Object.values(map.tiles)
       .filter(
@@ -102,24 +109,17 @@ export function populateEncounters(
           ...cells[j],
           id: `e${i - 1}-${j}`,
           group: i - 1,
-          type: c.id,
-          name: c.name,
-          hp: c.hp.max,
-          maxHp: c.hp.max,
-          cv: c.cv,
+          ...instances[j],
           boss: !!boss && j === 0,
           ...(keeper && j===0 ? {vaultKeeper:true} : {}),
-          stability: c.defenses.stability,
-          conditions: [],
-          ammunition: 6,
         });
     });
     encounters.push({
       group: i - 1,
       theme,
       ...budget,
-      actual: total,
-      creatures: chosen.map((c) => c.id),
+      actual: instances.slice(0, cells.length).reduce((sum, e) => sum + e.cv, 0),
+      creatures: chosen.slice(0,cells.length).map((c) => c.id),
       levels: [...levels],
     });
   }
@@ -137,18 +137,18 @@ export const bestiaryMethods = {
   creatureResistances(e) {
     return this.powerResistances(
       e,
-      this.creature(e)?.resistances.numeric.map((r) => ({
+      traitDefenses(this.creature(e)?.resistances.numeric.map((r) => ({
         type: r.type.toLowerCase(),
         value: r.value,
-      })) ?? [{ type: "physical", value: 1 }],
+      })) ?? [{ type: "physical", value: 1 }], e, "resist"),
     );
   },
   creatureWeaknesses(e) {
-    return (
+    return traitDefenses(
       this.creature(e)?.weaknesses.numeric.map((r) => ({
         type: r.type.toLowerCase(),
         value: r.value,
-      })) ?? []
+      })) ?? [], e, "weak"
     );
   },
   creatureActions(e) {
@@ -372,7 +372,7 @@ export const bestiaryMethods = {
         ...s,
         kind: s.kind === "boon" ? "bane" : "boon",
       })),
-      { kind: "bane", amount: Number(!!pack) },
+      { kind: "bane", amount: Number(!!pack) + traitAttackBanes(this, e, h) },
       { kind: "boon", amount: Number(!!e.chilled) },
     ];
   },

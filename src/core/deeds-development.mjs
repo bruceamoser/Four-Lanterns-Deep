@@ -374,18 +374,39 @@ export function deedsVitals(draft, fixedHP = 0, bonusSP = 0) {
   const c = DEEDS_CLASSES[draft.classId];
   const level = draft.progression?.level ?? 1;
   const contribution = (a?.hp ?? 0) + (c?.hp ?? 0);
-  const growth = linearHero(draft) ? (level - 1) / 11 : level - 1;
+  const steps = level - 1;
+  const hpGrowth = linearHero(draft) ? Math.floor(steps * contribution / 33) : steps * contribution;
+  const spGrowth = linearHero(draft) ? Math.floor(steps / 11) : steps * 2;
   return {
     maximumHp:
       10 +
-      contribution + Math.floor(growth * contribution) +
+      contribution + hpGrowth +
       (draft.attributes?.fortitude ?? 0) +
       fixedHP,
     maximumSp:
-      2 + Math.floor(2 * growth) +
+      2 + spGrowth +
       (a?.sp ?? 0) +
       2 * Math.max(0, draft.attributes?.[c?.casting] ?? 0) +
       bonusSP,
     gritGranted: 1 + Number(rulesLevel(draft) >= 3) + Number(rulesLevel(draft) >= 7),
   };
+}
+
+// Version 1 saves used nine full tabletop growth increments across the Atlas.
+export function migrateAtlasVitals(hero, summary) {
+  if (!linearHero(hero.draft) || hero.vitalGrowthVersion === 2) return;
+  const { draft, survival } = hero;
+  const steps = draft.progression.level - 1;
+  const contribution = DEEDS_ANCESTRIES[draft.ancestryId].hp + DEEDS_CLASSES[draft.classId].hp;
+  const hpReduction = Math.floor((steps / 11) * contribution) - Math.floor(steps * contribution / 33);
+  const spReduction = Math.floor(2 * (steps / 11)) - Math.floor(steps / 11);
+  const oldSp = summary.maximumSp + spReduction;
+  if (!Number.isSafeInteger(hero.sp) || hero.sp < 0 || hero.sp > oldSp)
+    throw new Error("Saved Spell Points are outside this hero's capacity.");
+  const maxHp = Math.max(1, survival.maxHp - hpReduction);
+  const hp = survival.hp === 0 ? 0 : Math.max(1, Math.floor(survival.hp * maxHp / survival.maxHp));
+  hero.sp = Math.floor(hero.sp * summary.maximumSp / oldSp);
+  survival.hp = hp;
+  survival.maxHp = maxHp;
+  hero.vitalGrowthVersion = 2;
 }
