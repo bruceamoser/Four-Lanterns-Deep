@@ -2,7 +2,9 @@
 
 ## November 28 — Creature depth and desktop updates
 
-Working branch `codex/bestiary-depth-and-vitals` from `e9bc4bb`. The new hero curves, saved-hero conversion, all 58 species, encounter budgets and save-gated updater are implemented. Packaging and installer verification are in progress. [Handoff](handoffs/2026-11-28-bestiary-vitals.md) · [Measured progression](../bestiary-progression.md).
+[Four Lanterns Deep 0.10.1 — Hunters in the Deep](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/tag/v0.10.1) is the public stable release. Remote tag `v0.10.1` resolves to `feeed3d1c1ae0cb5bdb55acf145ff7b53ac7966d`. All three finished installer jobs passed. On this machine the actual menu AppImage upgraded itself through the live feed and reopened as 0.10.1 in an isolated profile. The older system Debian installation is separate.
+
+Automatic HP and SP growth is bounded across 100 levels. All 58 species have depth- and party-sensitive traits, tactical counters and encounter-budget costs. The remaining balance question is consecutive-floor attrition in human campaigns. [Handoff](handoffs/2026-11-28-bestiary-vitals.md) · [Progression and 160 encounter results](../bestiary-progression.md) · [Published installer verification](https://github.com/bruceamoser/Four-Lanterns-Deep/actions/runs/46183968856).
 
 ## November 28 — Stable release 0.10.0
 

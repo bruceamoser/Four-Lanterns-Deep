@@ -61,7 +61,11 @@ Linux installers run in independent jobs, and all assertions must pass before
 publishing. Entry clicks and readiness checks allow 90 seconds on software-rendered
 runners; the installed game is unchanged by these QA timeouts.
 
-## Current local review installation (bmoser, November 10)
+## Local menu installation on November 28
+
+The desktop menu now launches the public 0.10.1 AppImage from the stable per-user path below. Its own updater downloaded, installed and restarted that build. The system Debian package remains at 0.8.7. Source launchers run their checkout build. [Release handoff](work-progress/handoffs/2026-11-28-bestiary-vitals.md).
+
+## Local review installation history (bmoser, November 10)
 
 A refreshed checkout does not update an installed package. Bruce's older menu target `/opt/deep-dark-dungeons-hol` was superseded by a per-user current-source AppImage using the existing checksum-verifying `install-linux.sh`. The normal menu points to `~/.local/share/deep-dark-dungeons-hol/Deep-Dark-Dungeons-HoL.AppImage`; original menu backup is outside Git under `~/.local/share/four-lanterns-install-backups/2026-11-10-wave-05/`. The system Debian package and real saves are untouched.
 
