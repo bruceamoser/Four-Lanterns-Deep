@@ -36,7 +36,7 @@ No direct route reached a daily meal or drink. The longest accumulated awake dun
 
 ## What changed during tuning
 
-Using seeds 1001–1024, the released 0.10.1 engine and the final candidate ran the same driver, starting parties, depth bands and rest policies. Changing an encounter budget changes the opposition that a given room rolls. The follow-up used previously untested seeds 2001–2016.
+Using seeds 1001–1024, the released 0.10.1 engine and the final candidate ran the same driver, starting parties, depth bands and rest policies. Changing an encounter budget changes the opposition that a given room rolls. Four baseline journeys stopped on a game exception. The 144 final journeys completed without an engine exception. The follow-up used previously untested seeds 2001–2016.
 
 | Level | 0.10.1 five-floor clears, press / protect | 0.10.2 five-floor clears, press / protect |
 | --- | ---: | ---: |
