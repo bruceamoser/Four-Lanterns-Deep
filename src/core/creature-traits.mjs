@@ -10,7 +10,7 @@ export const CREATURE_TRAITS = {
   stalker: {
     name: "Stalker",
     detail:
-      "An isolated target defends with one extra bane. Keep another standing companion adjacent.",
+      "An isolated target defends with one extra bane. Keep a companion with HP remaining adjacent.",
   },
   bloodhound: {
     name: "Bloodscent",
@@ -20,7 +20,7 @@ export const CREATURE_TRAITS = {
   fleet: {
     name: "Fleet",
     detail:
-      "Moves one extra square but has one less stability. Shoves work well.",
+      "Moves one extra square. Stability drops by one, to a minimum of zero. Try a shove.",
     speed: 1,
     stability: -1,
   },

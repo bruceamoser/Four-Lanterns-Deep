@@ -161,7 +161,9 @@ try {
     await expect.poll(() => page.evaluate(() => window.desktop.updates.status())).toMatchObject({phase:"downloaded",error:expect.stringContaining("disk full")});
     expect((await fs.stat(installed)).ino).toBe(before);
     await page.evaluate(() => { window.__ddd.library.write = window.testWrite; });
-    await evaluate(closeWindow);
+    // Detach the diagnostic inspector before shutdown, just as the restart test does.
+    await evaluate("setTimeout(() => " + closeWindow + ", 250); true");
+    inspector.close();
     await expect.poll(() => browser.isConnected(), {timeout: 60000}).toBe(false);
     expect((await fs.stat(installed)).ino).not.toBe(before);
     expect(createHash("sha512").update(await fs.readFile(installed)).digest("base64")).toBe(sha512);
