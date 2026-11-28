@@ -2,11 +2,11 @@
 
 ## November 28 — The Long Descent, 0.10.2
 
-Release candidate qualified in four-hero runs on floors 1–5, 11–15 and 26–30. Fresh seeds confirm ammunition drives most press-on camps and level 50 remains the hardest band. The per-floor tables separate completed camps, interruptions, deaths and actual Greyhaven visits. [Results](../expedition-attrition.md) · [Release handoff](handoffs/2026-11-28-expedition-attrition.md).
+[Four Lanterns Deep 0.10.2 — The Long Descent](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/tag/v0.10.2) is public and latest. All three finished installer tests passed, all eleven asset digests matched and the previous AppImage downloaded the new version through its public feed. The release was qualified in four-hero runs on floors 1–5, 11–15 and 26–30. Fresh seeds confirm ammunition drives most press-on camps and level 50 remains the hardest band. The per-floor tables separate completed camps, interruptions, deaths and actual Greyhaven visits. [Results](../expedition-attrition.md) · [Release handoff](handoffs/2026-11-28-expedition-attrition.md).
 
 ## November 28 — Creature depth and desktop updates
 
-[Four Lanterns Deep 0.10.1 — Hunters in the Deep](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/tag/v0.10.1) is the public stable release. Remote tag `v0.10.1` resolves to `feeed3d1c1ae0cb5bdb55acf145ff7b53ac7966d`. All three finished installer jobs passed. On this machine the actual menu AppImage upgraded itself through the live feed and reopened as 0.10.1 in an isolated profile. The older system Debian installation is separate.
+[Four Lanterns Deep 0.10.1 — Hunters in the Deep](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/tag/v0.10.1) was the previous stable release. Remote tag `v0.10.1` resolves to `feeed3d1c1ae0cb5bdb55acf145ff7b53ac7966d`. All three finished installer jobs passed. On this machine the actual menu AppImage upgraded itself through the live feed and reopened as 0.10.1 in an isolated profile. The older system Debian installation is separate.
 
 Automatic HP and SP growth is bounded across 100 levels. All 58 species have depth- and party-sensitive traits, tactical counters and encounter-budget costs. The remaining balance question is consecutive-floor attrition in human campaigns. [Handoff](handoffs/2026-11-28-bestiary-vitals.md) · [Progression and 160 encounter results](../bestiary-progression.md) · [Published installer verification](https://github.com/bruceamoser/Four-Lanterns-Deep/actions/runs/46183968856).
 

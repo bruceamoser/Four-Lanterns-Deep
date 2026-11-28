@@ -18,7 +18,7 @@ Atlas heroes regain up to 2 SP on an earned encounter victory, up to half capaci
 
 ## Remaining and next steps
 
-Publish the staged installers after review and Windows/Linux qualification. Bruce's hands-on priority is floors 11–15 with earned gear, especially the guardian room and the value of reserving SP. Wandered, fully looted floors and human decisions may give different pacing.
+Bruce's hands-on priority is floors 11–15 with earned gear, especially the guardian room and the value of reserving SP. Wandered, fully looted floors and human decisions may give different pacing.
 
 ## Local state and transfer
 
@@ -26,4 +26,4 @@ Raw trial JSON and test logs are ignored under `test-results`. The released base
 
 ## Sync
 
-Source, reproduction command, measurements and handoff travel with the feature branch. Check the v0.10.2 tag and published release for final delivery status.
+[PR 215](https://github.com/bruceamoser/Four-Lanterns-Deep/pull/215) was self-reviewed and merged at `d36e410d5712a4fb2c05cac2d2156ef9d506a324`. The signed-in personal account pushed the annotated tag `v0.10.2` to that merge. [The Long Descent](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/tag/v0.10.2) is published as latest. The [finished installer workflow](https://github.com/bruceamoser/Four-Lanterns-Deep/actions/runs/46190930544) passed on the Linux AppImage, installed Debian package and installed Windows application. The eleven public asset digests and both feeds were verified, and an unmodified copy of the 0.10.1 AppImage downloaded 0.10.2 through its original public feed using a disposable profile.
