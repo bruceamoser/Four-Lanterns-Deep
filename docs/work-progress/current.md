@@ -2,7 +2,7 @@
 
 ## December 23 — Into the Gloom, 0.10.3
 
-Slower Atlas XP, a simpler camp planner, extended torchlight, revised creature targeting and pursuit, and combat and dungeon sound effects. The final candidate passed 426 rules tests. Six matched seeds at each of three levels found stronger pressure at low and middle levels. See the [handoff](handoffs/2026-12-23-playtest-polish.md). Installer publication is in preparation.
+Slower Atlas XP, a simpler camp planner, extended torchlight, revised creature targeting and pursuit, and combat and dungeon sound effects. The final candidate passed 426 rules tests. Six matched seeds at each of three levels found stronger pressure at low and middle levels. See the [handoff](handoffs/2026-12-23-playtest-polish.md). [0.10.3 is published as latest](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/tag/v0.10.3). All three finished installer tests passed and a copy of 0.10.2 downloaded the public update.
 
 ## December 23 — Public beta community
 
@@ -10,7 +10,7 @@ Slower Atlas XP, a simpler camp planner, extended torchlight, revised creature t
 
 ## November 28 — The Long Descent, 0.10.2
 
-[Four Lanterns Deep 0.10.2 — The Long Descent](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/tag/v0.10.2) is public and latest. All three finished installer tests passed, all eleven asset digests matched and the previous AppImage downloaded the new version through its public feed. The release was qualified in four-hero runs on floors 1–5, 11–15 and 26–30. Fresh seeds confirm ammunition drives most press-on camps and level 50 remains the hardest band. The per-floor tables separate completed camps, interruptions, deaths and actual Greyhaven visits. [Results](../expedition-attrition.md) · [Release handoff](handoffs/2026-11-28-expedition-attrition.md).
+[Four Lanterns Deep 0.10.2 — The Long Descent](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/tag/v0.10.2) was the previous stable release. All three finished installer tests passed, all eleven asset digests matched and the previous AppImage downloaded the new version through its public feed. The release was qualified in four-hero runs on floors 1–5, 11–15 and 26–30. Fresh seeds confirm ammunition drives most press-on camps and level 50 remains the hardest band. The per-floor tables separate completed camps, interruptions, deaths and actual Greyhaven visits. [Results](../expedition-attrition.md) · [Release handoff](handoffs/2026-11-28-expedition-attrition.md).
 
 ## November 28 — Creature depth and desktop updates
 
