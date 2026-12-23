@@ -4,7 +4,11 @@ import { fresh, R, C } from "./game-fixture.mjs";
 import { ABILITIES, coverage } from "../src/core/abilities.mjs";
 import { DUNGEON_TRAITS } from "../src/core/ancestry-game.mjs";
 import { ordinaryItem } from "../src/core/treasure.mjs";
-import { heroCanSee, visionPenalty } from "../src/core/lighting.mjs";
+import {
+  heroCanSee,
+  visionPenalty,
+  torchlight,
+} from "../src/core/lighting.mjs";
 import { Game } from "../src/core/game.mjs";
 import { serialize, deserialize } from "../src/core/save.mjs";
 function arena() {
@@ -161,7 +165,7 @@ test("prepared ancestry bonuses apply only to eligible rolls once daily; oath de
 test("low-light vision reduces illumination Banes without darkvision; seismic sense detects grounded creatures only", () => {
   const g = arena(),
     h = g.active,
-    p = { x: 9, z: 5, hp: 10 };
+    p = { x: 13, z: 5, hp: 10 };
   g.map.lights = [];
   g.party.forEach((a) => {
     a.torch = { held: false, lit: false, seconds: 0 };
@@ -173,6 +177,7 @@ test("low-light vision reduces illumination Banes without darkvision; seismic se
   assert.equal(visionPenalty(g.map, g.party, h, p), 0);
   h.torch.lit = false;
   assert.equal(heroCanSee(g.map, g.party, h, p), false);
+  p.x = 9;
   h.draft.traitIds = ["trait-deep-dwarf-stone-tells-you"];
   assert.equal(heroCanSee(g.map, g.party, h, p), true);
   assert.equal(heroCanSee(g.map, g.party, h, { ...p, flying: true }), false);
@@ -279,4 +284,23 @@ test("poison tolerance cancels only its poison Bane and never creates an invalid
   g.heroRoll(h, "brawn");
   assert.equal(received, 1);
   assert.equal(h.preview.resistances.poison, undefined);
+});
+
+test("a torch has five bright squares and a fading fringe that stops at twelve", () => {
+  const g = arena(),
+    h = g.active;
+  g.map.lights = [];
+  g.party.forEach((a) => (a.torch = { lit: false }));
+  Object.assign(h, { x: 2, z: 5 });
+  h.torch.lit = true;
+  assert.equal(torchlight(g.map, g.party, { x: 7, z: 5 }), 1);
+  assert.ok(
+    torchlight(g.map, g.party, { x: 10, z: 5 }) >
+      torchlight(g.map, g.party, { x: 13, z: 5 }),
+  );
+  assert.ok(torchlight(g.map, g.party, { x: 13, z: 5 }) > 0);
+  assert.equal(torchlight(g.map, g.party, { x: 14, z: 5 }), 0);
+  assert.equal(heroCanSee(g.map, g.party, h, { x: 13, z: 5 }), true);
+  delete g.map.tiles["8,5"];
+  assert.equal(torchlight(g.map, g.party, { x: 13, z: 5 }), 0);
 });

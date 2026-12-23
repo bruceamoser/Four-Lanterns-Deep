@@ -582,6 +582,8 @@ export const powerMethods = {
         return;
     }
     if (spec.spell && deedsHero(h.draft)) h.sp -= spec.spCost;
+    if (spec.spell && !spec.effects.some(e=>e.kind==="damage"))
+      this.emit("sound", {kind:spec.effects.some(e=>e.kind==="heal")?"heal":"spell"});
     if (this.mode !== "combat") {
       const mode = this.mode;
       this.advanceTime(60 * (spec.ritualMinutes || 1), { provisions: true });

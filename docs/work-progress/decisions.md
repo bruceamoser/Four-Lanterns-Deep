@@ -1,5 +1,7 @@
 # Durable working decisions
 
+- December 23, 2026. Slow early Atlas XP gaps by four times, tapering to twice the old gap by level 50. Retain lifetime XP and earned progress when loading old Atlas saves. Held torches have five bright squares and a fading fringe to twelve. All new sound effects use the game’s original runtime synthesis and effects volume.
+
 - December 23, 2026. Players can report issues and contributors can submit pull requests from forks. Use the public contributor request form to match people with tasks. Bruce reviews access requests separately so newcomers can participate without receiving write access. [Guide](../../CONTRIBUTING.md)
 
 - November 28, 2026. Calibrate Atlas expedition attrition on consecutive generated floors with a fixed four-hero company, then validate on fresh seeds. Victory recovery restores up to two SP, capped at half capacity rounded up. Food and water remain daily needs. [Test policies and results](../expedition-attrition.md).

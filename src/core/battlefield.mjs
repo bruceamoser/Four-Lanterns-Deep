@@ -95,6 +95,7 @@ export const battlefieldMethods = {
         if (z.kind === "fire")
           this.powerCondition(actor, "burning", 1, z.source);
         if (z.kind === "trap") {
+          this.emit("sound", {kind:"trap"});
           z.expires = this.clock().seconds;
           z.cells = [];
         }

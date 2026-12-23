@@ -119,6 +119,7 @@ export const vaultMethods = {
     const v = this.map.vault;
     if (!v || v.quiet || v.alarm) return false;
     v.alarm = true;
+    this.emit("sound", {kind:"bell"});
     const keeper = this.enemies.find((e) => e.vaultKeeper && e.hp > 0);
     if (!keeper) return false;
     const guard = this.enemies
@@ -166,6 +167,7 @@ export const vaultMethods = {
       );
       delete this.map.obstacles[key(item.x, item.z)];
       v.door.open = true;
+      this.emit("sound", {kind:"door"});
       this.note(
         trained
           ? "The company disconnects the wire and picks the postern."

@@ -17,13 +17,13 @@ The player sees the digital effect before buying. For example, Boil Liquid becom
 | Trained level | Total XP | Opens |
 | --- | ---: | --- |
 | 1 | 0 | Three starting disciplines, basic studies and first signature |
-| 2 | 200 | First earned DP |
-| 10 | 3,876 | Continued investment |
-| 23 | 25,729 | Advanced techniques and sections, second signature and second Grit |
-| 67 | 462,935 | Masteries, final sections, third signature and third Grit |
-| 100 | 1,463,781 | Final training level |
+| 2 | 800 | First earned DP |
+| 10 | 14,691 | Continued investment |
+| 23 | 87,269 | Advanced techniques and sections, second signature and second Grit |
+| 67 | 1,036,234 | Masteries, final sections, third signature and third Grit |
+| 100 | 3,037,926 | Final training level |
 
-Starting DP is eight plus Guile, Knowledge and Reason. Each level grants one DP. Adaptable adds one at creation and at each of nine later power bands. A character’s ancestry and class supply the same starting HP and SP as Deeds. Over the remaining 99 levels heroes gain three times their combined ancestry and class HP contribution, and nine SP. [Growth tables and encounter calibration](bestiary-progression.md). Spellcraft and other study benefits are separate. Encounters use the equivalent 1–10 power band plus dungeon depth. XP still rewards discoveries, encounters and recovered treasure equally for surviving expedition members. The curve is a tuning decision. End-to-end hours across a human 100-level campaign have yet to be measured.
+Starting DP is eight plus Guile, Knowledge and Reason. Each level grants one DP. Adaptable adds one at creation and at each of nine later power bands. A character’s ancestry and class supply the same starting HP and SP as Deeds. Over the remaining 99 levels heroes gain three times their combined ancestry and class HP contribution, and nine SP. [Growth tables and encounter calibration](bestiary-progression.md). Spellcraft and other study benefits are separate. Encounters use the equivalent 1–10 power band plus dungeon depth. XP still rewards discoveries, encounters and recovered treasure equally for surviving expedition members. Version 0.10.3 multiplies the original per-level XP requirement by four at level 2, tapering to twice the original gap at level 50 and beyond. Existing Atlas heroes retain their earned level, lifetime XP and fractional progress through a one-time offset conversion. The curve is a tuning decision. End-to-end hours across a human 100-level campaign have yet to be measured.
 
 Published 0.8 and 0.9 heroes can finish an expedition with their original rules. In Greyhaven, **Adopt the new Atlas** opens the rebuild. The 0.9 edition carries the character’s identity and origins into this preview. Its trained levels 1, 3, 7 and 10 correspond to digital levels 1, 23, 67 and 100. Intermediate XP is carried between corresponding thresholds. Earlier 30-level heroes are mapped across the full 100-level range. Lifetime XP, equipment and history stay on the same hero. Old studies are exchanged for the new budget only on confirmation.
 

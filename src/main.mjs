@@ -322,17 +322,19 @@ async function init() {
     if (type === "attack") {
       scene.attackEffect(data, {
         release: (kind) =>
-          sound.play(data.spell ? "spell" : kind === "arrow" ? "bow" : "swing"),
+          sound.play(data.spell
+            ? (["fire", "cold", "lightning"].includes(data.element) ? data.element : "spell")
+            : kind === "arrow" ? "bow" : "swing"),
         impact: (kind) =>
           sound.play(
             data.element === "life" && data.damage === 0
-              ? "loot"
-              : kind === "arrow"
-                ? "arrow-hit"
-                : "hit",
+              ? "heal"
+              : data.damage === 0 ? (data.spell ? "spell" : "block")
+                : kind === "arrow" ? "arrow-hit" : "hit",
           ),
       });
     }
+    if (type === "sound") sound.play(data.kind);
     if (type === "combat") {
       sound.play("combat");
       scene.freezePositions();
@@ -341,6 +343,7 @@ async function init() {
     }
     if (type === "world-objects") scene.syncInteractions(game.worldInteractions());
     if (type === "loot") {
+      if (data.chest && !data.chest.dropped) sound.play("coffer");
       scene.highlightInteraction(null);
       scene.syncInteractions(game.worldInteractions());
       scene.updateVisibility(game.party, game.seen);
@@ -422,6 +425,22 @@ async function init() {
   render();
   setInterval(() => {
     if (entered && !modal.children.length) game.step();
+    if (!entered || !game?.campaign || runsOpen) return;
+    if (game.mode === "town" && townView.navigator.destination) sound.play("step");
+    if (game.mode === "exploration" || modal.querySelector(".dungeon-camp")) {
+      const near = game.enemies.filter(e => e.hp > 0 && distance(game.active,e) <= 7)
+        .sort((a,b)=>distance(game.active,a)-distance(game.active,b))[0];
+      sound.environment({
+        torch:game.party.some(h=>h.torch?.lit),
+        water:(game.map.waterSources??[]).some(p=>distance(game.active,p)<5),
+        creature:near ? {
+          kind:/wolf|rat|bear|bat|spider|hound/.test(near.type) ? "beast" :
+            /bone|ghoul|ghast|wraith|zombie|wight/.test(near.type) ? "undead" : "creature",
+          gain:Math.max(0.1,0.75-distance(game.active,near)*0.08) * (game.canSee(near)?1:0.4),
+          pan:Math.max(-1,Math.min(1,(near.x-game.active.x)/6))
+        } : null,
+      });
+    }
   }, 170);
   document.addEventListener("keydown", (e) => {
     if (!entered || supplyDialog) return;
@@ -596,10 +615,11 @@ function button(label, action, sub = "", primary = false) {
   return `<button data-action="${action}" class="${primary ? "primary" : ""}">${label}${sub ? `<small>${sub}</small>` : ""}</button>`;
 }
 function syncMusic() {
-  if (entered && game?.campaign)
-    sound.music.setScene(
-      musicScene(game.mode, !!modal.querySelector(".dungeon-camp")),
-    );
+  if (entered && game?.campaign) {
+    const area = musicScene(game.mode, !!modal.querySelector(".dungeon-camp"));
+    sound.music.setScene(area);
+    sound.setScene(area);
+  }
 }
 new MutationObserver(syncMusic).observe(modal, { childList: true });
 function render() {

@@ -47,3 +47,7 @@ timeupdate handoffs are no longer used. Scene changes fade on a separate track
 gain and cancelled downloads cannot replace the current scene. The original
 credited MP3 files are unchanged. Native verification measures output across
 the actual Battle Loop ending and beginning, with sound effects muted.
+
+## 0.10.3 dungeon foley
+
+The existing Web Audio effects bus uses layered noise, resonances, envelopes and stereo placement for footsteps, combat, environmental sounds and nearby creatures. Dungeon wind depends on the current scene. Occasional sounds are spaced by real-time intervals and nearby creatures lower their volume with distance and occlusion. The bell, door, trap and stairs are triggered by gameplay events. All cues are synthesized locally from original code, with no external recordings. The native audio check measures each cue's internal signal in a muted game process.

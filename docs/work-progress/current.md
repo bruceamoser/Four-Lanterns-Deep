@@ -1,5 +1,9 @@
 # Current working progress
 
+## December 23 — Into the Gloom, 0.10.3
+
+Slower Atlas XP, a simpler camp planner, extended torchlight, revised creature targeting and pursuit, and combat and dungeon sound effects. The final candidate passed 426 rules tests. Six matched seeds at each of three levels found stronger pressure at low and middle levels. See the [handoff](handoffs/2026-12-23-playtest-polish.md). Installer publication is in preparation.
+
 ## December 23 — Public beta community
 
 [PR #219](https://github.com/bruceamoser/Four-Lanterns-Deep/pull/219) added issue forms and a [contributor guide](../../CONTRIBUTING.md). All four forms appeared in the live issue chooser. Discussions and private security reporting are live. Check the [contributor request queue](https://github.com/bruceamoser/Four-Lanterns-Deep/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22contributor%20request%22) for offers of help. [Community handoff](handoffs/2026-12-23-community.md). No change to the game or release.

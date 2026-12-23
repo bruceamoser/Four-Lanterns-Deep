@@ -1,5 +1,6 @@
 import {missingSignatures} from "./forge.mjs";
-import { effectiveXP, heroThreshold, xpForLevel, levelForXP, legacyXPForLevel } from "./experience.mjs";
+import { linearHero } from "./deeds-development.mjs";
+import { previousDigitalXPForLevel, previousDigitalLevel, effectiveXP, heroThreshold, xpForLevel, levelForXP, legacyXPForLevel } from "./experience.mjs";
 
 export function storedHero(hero) {
   const { preview, ...record } = hero;
@@ -17,12 +18,26 @@ export function prepareRoster(campaign) {
   )
     throw new Error("Invalid saved hero repository.");
   const oldCurve=(campaign.xpCurve ?? 1)<3;
+  const oldAtlasCurve = campaign.xpCurve === 3;
   const heroes=[...campaign.party,...campaign.reserve,...campaign.fallenHeroes.map(f=>f.hero)];
   for(const h of heroes) {
     h.heroId ??= crypto.randomUUID();
     const earned=h.earnedLevel ?? h.draft.progression?.level ?? 1;
     h.xp ??= (oldCurve?legacyXPForLevel:heroThreshold(h.draft))(earned);
     h.xpHistory ??=[];
+    if (oldAtlasCurve && linearHero(h.draft)) {
+      const oldXP = effectiveXP(h);
+      if (oldXP < previousDigitalXPForLevel(earned) ||
+          previousDigitalLevel(oldXP) !== earned)
+        throw new Error("Invalid Atlas experience.");
+      // Keep earned levels, lifetime XP and progress toward the next level.
+      const threshold = heroThreshold(h.draft);
+      const oldFloor = previousDigitalXPForLevel(earned);
+      const fraction = earned === 100 ? 0 : (oldXP - oldFloor) /
+        (previousDigitalXPForLevel(earned + 1) - oldFloor);
+      const gap = earned === 100 ? 0 : threshold(earned + 1) - threshold(earned);
+      h.xpOffset = h.xp - threshold(earned) - Math.floor(fraction * gap);
+    }
     if(oldCurve && Number.isSafeInteger(h.xp) && h.xp>=0) {
       const oldLevel=levelForXP(h.xp,legacyXPForLevel);
       if(campaign.xpCurve===2 && (oldLevel!==earned || h.xp<legacyXPForLevel(earned)))
@@ -33,7 +48,7 @@ export function prepareRoster(campaign) {
       h.xp=xpForLevel(level)+(level<30?Math.floor(fraction*(xpForLevel(level+1)-xpForLevel(level))):0);
     }
   }
-  campaign.xpCurve=3;
+  campaign.xpCurve=4;
 
 }
 export function validateRoster(campaign) {

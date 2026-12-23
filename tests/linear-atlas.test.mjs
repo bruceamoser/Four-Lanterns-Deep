@@ -106,11 +106,11 @@ test("study updates a single hero immediately; a refund and save/reload reconstr
 test("all 100 trained levels use bounded growth, actual awards, and the same ten-tier encounter budget", () => {
   const d = structuredClone(company[0]);
   const base = deedsVitals(d);
-  assert.equal(digitalXPForLevel(2), 200);
+  assert.equal(digitalXPForLevel(2), 800);
   const g = new Game(R, C);
   g.fresh(company);
   g.pause();
-  g.awardXP("first", 200, "First victory");
+  g.awardXP("first", 800, "First victory");
   assert.equal(g.party[0].earnedLevel, 2);
   const level2 = g.trainForge(0);
   assert.equal(level2.preview.state.level, 2);
@@ -122,7 +122,10 @@ test("all 100 trained levels use bounded growth, actual awards, and the same ten
       deedsVitals(d).maximumSp,
       base.maximumSp + Math.floor((l - 1) / 11),
     );
-    assert.equal(deedsVitals(d).maximumHp, base.maximumHp + Math.floor((l - 1) * 6 / 33));
+    assert.equal(
+      deedsVitals(d).maximumHp,
+      base.maximumHp + Math.floor(((l - 1) * 6) / 33),
+    );
     if (l < 100) assert.ok(digitalXPForLevel(l + 1) > digitalXPForLevel(l));
   }
   assert.equal(forgeCharacter(d, C).valid, true);
@@ -141,12 +144,15 @@ test("adoption retains lifetime XP, earned progress, identity and inventory; ord
   assert.deepEqual(d.traitIds, h.draft.traitIds);
   d.forge.nodes = ["arm:arms:bladework:1"];
   assert.throws(() => g.forgeCommit(0, d), /Rebuild/);
-  d.signatures[3] = C.choices.find(c=>c.id===d.classId).signatures[3][0];
+  d.signatures[3] = C.choices.find((c) => c.id === d.classId).signatures[3][0];
   const rebuilt = g.forgeCommit(0, d, { respec: true });
   assert.equal(rebuilt.heroId, old.heroId);
   assert.equal(rebuilt.xp, h.xp);
   assert.equal(trainingTarget(rebuilt), 23);
-  assert.equal(rebuilt.preview.summary.maximumHp, h.preview.summary.maximumHp - 8);
+  assert.equal(
+    rebuilt.preview.summary.maximumHp,
+    h.preview.summary.maximumHp - 8,
+  );
   assert.equal(rebuilt.survival.hp, rebuilt.preview.summary.maximumHp);
   assert.deepEqual(
     rebuilt.preview.inventory.items.map((i) => i.instanceId),
@@ -320,4 +326,41 @@ test("each active martial stage executes its current technique through the norma
       assert.doesNotThrow(() => g.useAbility(node.power, target), node.id);
     }
   }
+});
+
+test("the slower Atlas curve retains earned levels, partial progress and lifetime XP across old saves", () => {
+  const g = new Game(R, C);
+  g.fresh(company);
+  g.pause();
+  const saved = structuredClone(g.snapshot());
+  saved.xpCurve = 3;
+  for (const hero of saved.party) {
+    hero.earnedLevel = 2;
+    hero.xp = 320;
+  }
+  const reserve = structuredClone(saved.party[0]);
+  reserve.heroId = "atlas-reserve";
+  saved.reserve = [reserve];
+  const dead = structuredClone(saved.party[1]);
+  dead.heroId = "atlas-fallen";
+  dead.survival.hp = 0;
+  dead.survival.status = "dead";
+  saved.fallenHeroes = [
+    { heroId: dead.heroId, hero: dead, depth: 1, expedition: 1 },
+  ];
+  const copy = new Game(R, C);
+  copy.load(saved, { resume: false });
+  for (const hero of [
+    ...copy.party,
+    ...copy.campaign.reserve,
+    copy.campaign.fallenHeroes[0].hero,
+  ]) {
+    assert.equal(hero.earnedLevel, 2);
+    assert.equal(hero.xp, 320);
+    assert.equal(xpProgress(hero).current, 474);
+    assert.equal(xpProgress(hero).required, 946);
+  }
+  const again = new Game(R, C);
+  again.load(structuredClone(copy.snapshot()), { resume: false });
+  assert.equal(xpProgress(again.party[0]).current, 474);
 });

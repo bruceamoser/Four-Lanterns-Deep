@@ -137,7 +137,53 @@ export async function verifyMusic(page) {
     expect(
       await page.evaluate(() => window.__ddd.sound.music.retiring.size),
     ).toBe(0);
-    await page.evaluate(() => window.__ddd.sound.setEffectsVolume(1));
+    await page.evaluate(() => {
+      const s = window.__ddd.sound;
+      s.music.setMuted(true);
+      s.setScene("title");
+      s.setEffectsVolume(1);
+    });
+    await page.waitForTimeout(1300);
+    for (const cue of [
+      "step",
+      "swing",
+      "bow",
+      "hit",
+      "arrow-hit",
+      "block",
+      "defend",
+      "fire",
+      "cold",
+      "lightning",
+      "heal",
+      "spell",
+      "coffer",
+      "bell",
+      "door",
+      "trap",
+      "drip",
+      "crackle",
+      "stone",
+      "beast",
+      "undead",
+      "creature",
+      "stair",
+    ]) {
+      await page.evaluate((cue) => window.__ddd.sound.play(cue), cue);
+      const peak = [];
+      for (let i = 0; i < 5; i++) {
+        await page.waitForTimeout(30);
+        peak.push(await energy());
+      }
+      expect(Math.max(...peak), cue + " must emit audio").toBeGreaterThan(
+        0.0005,
+      );
+      await page.waitForTimeout(550);
+    }
+    await page.evaluate(() => window.__ddd.sound.music.setMuted(false));
+    console.log(
+      "Exploration foley, creature cues, combat impacts, defense and elemental spell effects passed internal audio checks.",
+    );
     if (await page.locator(".dungeon-camp").count())
       await page.keyboard.press("Escape");
     await page.evaluate((saved) => {

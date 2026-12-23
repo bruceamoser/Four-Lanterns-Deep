@@ -133,9 +133,7 @@ export async function verifySimpleSupplies(page) {
         .filter({ hasText: "May replenish" })
         .count(),
     ).toBeGreaterThan(0);
-    await expect(page.locator(".camp-plan")).toContainText(
-      "Basic camp tasks need no ingredients",
-    );
+    await expect(page.locator("#camp-advanced")).toBeVisible();
     await expect(page.locator("[data-supply-target]").first()).toContainText(
       "Automatic",
     );

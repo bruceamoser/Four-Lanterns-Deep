@@ -5,6 +5,7 @@ import {
   heroCanSee,
   visionPenalty,
   naturallyLit,
+  TORCH_DIM_RANGE,
   magicallyLit,
 } from "./lighting.mjs";
 
@@ -215,7 +216,7 @@ export const expeditionMethods = {
         supply &&
         this.mode !== "town" &&
         ((!naturallyLit(this.map, h) && !magicallyLit(this.map, this.party, h)) ||
-          darkOpponents.some(e => distance(h, e) <= 5 && lineOfSight(this.map, h, e)))
+          darkOpponents.some(e => distance(h, e) < TORCH_DIM_RANGE && lineOfSight(this.map, h, e)))
       );
       changed ||= before !== h.torch.lit;
     }

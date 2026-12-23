@@ -204,7 +204,7 @@ export class Game {
       seed: Math.floor(Math.random() * 2147483647),
       depth: 1,
       challenge: "standard",
-      xpCurve: 3,
+      xpCurve: 4,
       bank: 0,
       haul: 0,
       expeditions: 0,
@@ -810,6 +810,7 @@ export class Game {
       this.note(`${h.name} disengages: movement does not provoke this turn.`);
     } else if (id === "ability-defend") {
       h.buffs.defend = true;
+      this.emit("sound", {kind:"defend"});
       this.note(`${h.name} defends: +1 defense Boon until their next turn.`);
     } else if (id === "ability-stabilize") {
       target.survival = this.R.stabilize(target.survival);
@@ -1060,6 +1061,7 @@ export class Game {
         ownTurn: false,
       });
       h.buffs.shield = true;
+      this.emit("sound", {kind:"block"});
       this.note(
         `${h.name} uses Shield Block: +1 defense Boon until their next turn.`,
       );
@@ -2144,6 +2146,7 @@ export class Game {
     e.aiState ??= {};
     if (h) {
       e.aiState.target = h.id;
+      e.aiState.lastSeen = { x: h.x, z: h.z, round: this.encounter.round };
       e.aiState.action = this.enemyChooseAction(e, h)?.name;
     }
     if (
@@ -2180,6 +2183,13 @@ export class Game {
       this.enemyTravel(e, h, points);
     } else {
       if (!h && this.enemySearchBlood(e)) return;
+      if (!h && e.retained.includes("main")) {
+        const points = this.enemyPursuit(e);
+        if (points.length) {
+          this.enemyTravel(e, undefined, points);
+          return;
+        }
+      }
       if (this.enemyTacticalManeuver(e, h)) return;
       this.enemyCare(e);
       this.finishEnemyTurn(e);
@@ -2216,6 +2226,23 @@ export class Game {
   }
 
   enemyAttack(e, h) {
+    // Once movement finishes, prefer a legal shot over wasting the Main Action.
+    if (!this.continuingProvocation && this.enemyCapable(e) && e.retained.includes("main")) {
+      const actions = new Map(this.enemyVisibleTargets(e).map(target => [target,
+        this.creatureActions(e).filter(action => action.available &&
+          action.range >= distance(e, target) &&
+          !(action.hearing && this.R.conditionSummary(target.conditions).deafened.active))
+      ]).filter(([, available]) => available.length));
+      const intended = this.enemyTarget(e);
+      const compelled = e.powerEffects?.some(effect =>
+        effect.stats.taunt && effect.source === intended?.id &&
+        effect.expiresAt > this.clock().seconds && effect.expiresTurn >= e.powerTurn);
+      const target = actions.has(h) ? h : compelled ? intended : this.enemyTarget(e, [...actions.keys()]);
+      if (target && actions.has(target)) {
+        h = target;
+        e.aiState.action = this.enemyChooseAction(e, h, actions.get(h))?.name;
+      }
+    }
     if (this.enemyTacticalManeuver(e, h)) return;
     if (this.enemyCare(e)) {
       this.finishEnemyTurn(e);

@@ -1,6 +1,7 @@
 import { traitAttackBanes } from "./creature-traits.mjs";
-import { distance, key, lineOfSight } from "./dungeon.mjs";
+import { distance, key, lineOfSight, neighbors } from "./dungeon.mjs";
 import { leastCostPath, traversalCost } from "./movement.mjs";
+import { coverBetween } from "./deeds-damage.mjs";
 import { illuminated } from "./lighting.mjs";
 import { surfaceAt, wallAt } from "./battlefield.mjs";
 
@@ -110,8 +111,7 @@ export const creatureAiMethods = {
         lineOfSight(this.map, e, h),
     );
   },
-  enemyTarget(e) {
-    const targets = this.enemyVisibleTargets(e);
+  enemyTarget(e, targets = this.enemyVisibleTargets(e)) {
     const taunt = (e.powerEffects ?? []).find(
       (t) =>
         t.stats.taunt &&
@@ -132,7 +132,17 @@ export const creatureAiMethods = {
       const isolation = this.party.filter(
         (p) => p !== h && conscious(p) && distance(p, h) <= 2,
       ).length;
-      let n = -d * 1.5;
+      const attack = this.enemyChooseAction(e, h);
+      const ready = attack && d <= attack.range;
+      const hpFraction = h.survival.hp / Math.max(1, h.survival.maxHp);
+      const caster = ["class-arcanist", "class-shepherd"].includes(h.draft.classId);
+      let n = -d * 1.5 + (ready && !["pack","duelist"].includes(style) ? 2 : 0);
+      // Intelligent enemies exploit a vulnerable line and finish wounded opponents.
+      if (["ranged", "hunter", "skirmisher", "controller", "support"].includes(style))
+        n += (1 - hpFraction) * 5 + (caster ? 3 : 0);
+      if (style === "bruiser" || style === "pack")
+        n += (1 - hpFraction) * 2;
+      if (attack?.range > 1) n -= coverBetween(this.map, e, h) * 3;
       if (style === "ranged" && this.creatureAction(e).type === "physical") {
         const armor = h.preview.inventory.items.find(
           (i) =>
@@ -177,14 +187,17 @@ export const creatureAiMethods = {
       (a, b) => score(b) - score(a) || a.id.localeCompare(b.id),
     )[0];
   },
-  enemyChooseAction(e, h) {
-    const actions = this.creatureActions(e).filter((a) => a.available);
+  enemyChooseAction(e, h, actions = this.creatureActions(e).filter((a) => a.available)) {
     const allies = this.enemies.filter(
       (a) => a !== e && a.hp > 0 && a.group === e.group,
     );
     const score = (a) => {
       const mid = a.outcomes.standard ?? "0";
-      let n = Number(mid.match(/^\d+/)?.[0] ?? 0);
+      const damage = Number(mid.match(/^\d+/)?.[0] ?? 0);
+      const resistance = Math.max(0, h.preview.resistances?.[a.type] ?? 0);
+      let n = Math.max(damage ? 1 : 0, damage - resistance);
+      if (damage && n >= h.survival.hp) n += 6;
+      if (a.hearing && status(h, "deafened")) return -1000;
       const effects = [
         ...Object.values(a.outcomes)
           .join(" ")
@@ -200,8 +213,9 @@ export const creatureAiMethods = {
             : 1.5;
       if (/Push|Pull/.test(mid))
         n += allies.some((x) => distance(x, h) <= 1) ? 0.2 : 1;
-      if (a.range < distance(e, h))
-        n -= Math.max(0, distance(e, h) - a.range - this.enemySpeed(e)) * 2;
+      if (a.range < distance(e, h)) {
+        n -= 2 + Math.max(0, distance(e, h) - a.range - this.enemySpeed(e)) * 4;
+      }
       if (a.ammunition && distance(e, h) <= 1 && this.enemySpeed(e) === 0)
         n -= 2;
       if (a.area === "cone") {
@@ -276,7 +290,10 @@ export const creatureAiMethods = {
           ? 20
           : -d * 2;
       if (h && e.traits?.includes("flanker")) n += 4 * traitAttackBanes(this, e, h, p);
-      if (ranged) n += Math.min(nearest, 3) * 3 - (nearest <= 1 ? 12 : 0);
+      if (ranged) {
+        n += Math.min(nearest, 4) * 3 - (nearest <= 1 ? 12 : 0);
+        if (h && clear) n -= coverBetween(this.map, p, h) * 3;
+      }
       if (h && style === "pack" && d <= 1)
         n += this.enemies.some(
           (a) =>
@@ -286,7 +303,7 @@ export const creatureAiMethods = {
           : 0;
       if (style === "guardian") {
         const fromPost = distance(p, e.aiState?.anchor ?? e);
-        n -= fromPost * 0.8 + Math.max(0, fromPost - 4) * 8;
+        n -= fromPost * 0.6 + Math.max(0, fromPost - 6) * 3;
       }
       if (style === "skirmisher")
         n -= threats.filter((t) => distance(p, t) <= 1).length * 2;
@@ -576,6 +593,30 @@ export const creatureAiMethods = {
     this.map.zones = this.map.zones.filter((z) => z !== field);
     this.note(`${h.name} clears the caltrops.`);
     this.emit("battlefield");
+  },
+  enemyPursuit(e) {
+    if (!this.enemyCapable(e) || !this.enemySpeed(e)) return [];
+    const report = this.enemies
+      .filter(a => a.hp > 0 && a.group === e.group && a.aiState?.lastSeen)
+      .sort((a, b) => b.aiState.lastSeen.round - a.aiState.lastSeen.round)[0];
+    const seen = report?.aiState.lastSeen;
+    if (!seen || this.encounter.round - seen.round > 3) return [];
+    const blocked = this.occupied(e.id);
+    const cost = p => traversalCost(this.map, [...this.party, ...this.enemies], p);
+    const destinations = blocked.has(key(seen.x,seen.z))
+      ? neighbors(this.map, seen, blocked) : [seen];
+    const routes = destinations.map(p=>leastCostPath(this.map,e,p,blocked,cost))
+      .filter(path=>path.length);
+    const route = routes.sort((a,b)=>a.reduce((n,p)=>n+cost(p),0)-b.reduce((n,p)=>n+cost(p),0))[0];
+    const cells = this.enemyMovementCells(e, this.enemySpeed(e), blocked, cost);
+    if (route?.length) {
+      const reachable = new Map(cells.filter(p => !p.risk).map(p => [key(p.x,p.z), p]));
+      const destination = [...route].reverse().map(p=>reachable.get(key(p.x,p.z))).find(Boolean);
+      if (destination) return destination.points ?? leastCostPath(this.map, e, destination, blocked, cost);
+    }
+    const next = cells.filter(p=>!p.risk && p.cost>0 && distance(p, seen)<distance(e,seen))
+      .sort((a,b)=>distance(a,seen)-distance(b,seen)||a.cost-b.cost)[0];
+    return next ? next.points ?? leastCostPath(this.map,e,next,blocked,cost) : [];
   },
   enemySearchBlood(e) {
     if (
@@ -895,6 +936,7 @@ export const creatureAiMethods = {
       }
       if (!chosen && can("Defend")) {
         e.defending = true;
+        this.emit("sound", {kind:"defend"});
         chosen = "Defend";
       }
     }
