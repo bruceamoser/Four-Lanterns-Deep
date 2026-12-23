@@ -3,6 +3,3 @@ contact_links:
   - name: Ask a gameplay or setup question
     url: https://github.com/bruceamoser/Four-Lanterns-Deep/discussions/categories/q-a
     about: Get help from other players and contributors.
-  - name: Report a security problem privately
-    url: https://github.com/bruceamoser/Four-Lanterns-Deep/security/advisories/new
-    about: Send sensitive details directly to the maintainers.
