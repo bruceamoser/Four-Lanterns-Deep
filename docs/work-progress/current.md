@@ -1,5 +1,9 @@
 # Current working progress
 
+## December 23 — Publisher downloads
+
+The [Four Lanterns Deep publisher page](https://omniscientforge.com/lanterns/#downloads) uses the permanent GitHub `/releases/latest` link and describes the revised camp, torchlight, creature AI and environmental sound. Version changes automatically follow the latest published release. Review the guide for substantive gameplay or platform changes as part of future release work. [Publisher handoff](handoffs/2026-12-23-publisher-downloads.md).
+
 ## December 23 — Into the Gloom, 0.10.3
 
 Slower Atlas XP, a simpler camp planner, extended torchlight, revised creature targeting and pursuit, and combat and dungeon sound effects. The final candidate passed 426 rules tests. Six matched seeds at each of three levels found stronger pressure at low and middle levels. See the [handoff](handoffs/2026-12-23-playtest-polish.md). [0.10.3 is published as latest](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/tag/v0.10.3). All three finished installer tests passed and a copy of 0.10.2 downloaded the public update.
