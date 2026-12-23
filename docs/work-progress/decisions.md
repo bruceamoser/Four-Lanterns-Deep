@@ -1,5 +1,7 @@
 # Durable working decisions
 
+- December 23, 2026. Players can report issues and contributors can submit pull requests from forks. Use the public contributor request form to match people with tasks. Bruce reviews access requests separately so newcomers can participate without receiving write access. [Guide](../../CONTRIBUTING.md)
+
 - November 28, 2026. Calibrate Atlas expedition attrition on consecutive generated floors with a fixed four-hero company, then validate on fresh seeds. Victory recovery restores up to two SP, capped at half capacity rounded up. Food and water remain daily needs. [Test policies and results](../expedition-attrition.md).
 
 - November 28, 2026. Automatic Atlas growth caps at three ancestry/class HP increments and nine SP over 100 levels. All 58 species get two authored trait possibilities with readable counters and encounter-budget costs. Downloaded updates install after a confirmed save on normal quit. [Design and measured encounters](../bestiary-progression.md).
