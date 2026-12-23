@@ -37,7 +37,7 @@ export function lightActor(model, texture, { cloneMaterials = true } = {}) {
   return {
     setIlluminated(lit) {
       for (const material of materials.values())
-        material.envMapIntensity = lit ? 0.38 : 0.12;
+        material.envMapIntensity = 0.12 + 0.26 * Number(lit);
     },
     dispose() {
       if (cloneMaterials)

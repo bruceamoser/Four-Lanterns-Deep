@@ -19,7 +19,19 @@ for (let level = 2; level <= 100; level++) {
   const step = level - 2;
   digitalThresholds[level] = digitalThresholds[level - 1] + 200 + 35 * step + 4 * step * step;
 }
-export const digitalXPForLevel = level => digitalThresholds[Math.max(1, Math.min(100, level))];
+export const previousDigitalXPForLevel = level => digitalThresholds[Math.max(1, Math.min(100, level))];
+const pacedThresholds = [0, 0];
+for (let level = 2; level <= 100; level++) {
+  const originalGap = digitalThresholds[level] - digitalThresholds[level - 1];
+  const multiplier = Math.max(2, 4 - (level - 2) / 24);
+  pacedThresholds[level] = pacedThresholds[level - 1] + Math.round(originalGap * multiplier);
+}
+export const digitalXPForLevel = level => pacedThresholds[Math.max(1, Math.min(100, level))];
+export const previousDigitalLevel = xp => {
+  let level = 1;
+  while (level < 100 && xp >= previousDigitalXPForLevel(level + 1)) level++;
+  return level;
+};
 export const heroThreshold = draft => linearHero(draft) ? digitalXPForLevel : xpForLevel;
 export const effectiveXP = hero => (hero.xp ?? 0) - (hero.xpOffset ?? 0);
 export function legacyXPForLevel(level) { const n=Math.max(0,Math.min(30,level)-1);return n*400+n*(n-1)*175/2; }

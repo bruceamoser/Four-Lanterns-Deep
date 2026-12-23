@@ -3,6 +3,8 @@ import { surfaceAt } from "./battlefield.mjs";
 import { traitsOf } from "./ancestry-game.mjs";
 import { distance, lineOfSight } from "./dungeon.mjs";
 
+export const TORCH_BRIGHT_RANGE = 5;
+export const TORCH_DIM_RANGE = 12;
 // Computer-game adaptation: entrance and occasional inhabited chambers are lit.
 // Saved maps keep their lighting layout; old maps receive this deterministic one.
 export function prepareLighting(map) {
@@ -30,17 +32,16 @@ export function naturallyLit(map, p) {
   );
 }
 export function illuminated(map, party, p) {
-  return (
-    naturallyLit(map, p) ||
-    magicallyLit(map, party, p) ||
-    party.some(
-      (h) =>
-        h.survival.status === "active" &&
-        h.torch?.lit &&
-        distance(h, p) <= 5 &&
-        lineOfSight(map, h, p),
-    )
-  );
+  return torchlight(map, party, p) > 0;
+}
+export function torchlight(map, party, p) {
+  if (magicallyLit(map, party, p) || naturallyLit(map, p)) return 1;
+  if (surfaceAt(map, p, "darkness")) return 0;
+  const range = Math.min(Infinity, ...party
+    .filter(h => h.survival.status === "active" && h.torch?.lit && lineOfSight(map, h, p))
+    .map(h => distance(h, p)));
+  return Math.max(0, Math.min(1,
+    (TORCH_DIM_RANGE - range) / (TORCH_DIM_RANGE - TORCH_BRIGHT_RANGE)));
 }
 export function magicallyLit(map, party, p) {
   return (
@@ -56,19 +57,8 @@ export function magicallyLit(map, party, p) {
   );
 }
 export function lightBanes(map, party, p) {
-  if (magicallyLit(map, party, p)) return 0;
-  if (surfaceAt(map, p, "darkness")) return Infinity;
-  if (naturallyLit(map, p)) return 0;
-  const ranges = party
-    .filter(
-      (h) =>
-        h.survival.status === "active" &&
-        h.torch?.lit &&
-        lineOfSight(map, h, p),
-    )
-    .map((h) => distance(h, p));
-  const d = Math.min(Infinity, ...ranges);
-  return d <= 2 ? 0 : d === 3 ? 1 : d === 4 ? 2 : d === 5 ? 3 : Infinity;
+  const light = torchlight(map, party, p);
+  return light <= 0 ? Infinity : Math.min(3, Math.ceil((1 - light) * 3));
 }
 export function heroCanSee(map, party, h, p) {
   if (
@@ -84,7 +74,7 @@ export function heroCanSee(map, party, h, p) {
   if (seismic && p.hp > 0 && !p.flying) return true;
   return (
     !h.conditions?.some((c) => c.key === "blinded") &&
-    distance(h, p) <= 9 &&
+    distance(h, p) <= TORCH_DIM_RANGE &&
     Number.isFinite(lightBanes(map, party, p)) &&
     lineOfSight(map, h, p)
   );

@@ -443,7 +443,15 @@ test("expiring creature light relights a readied torch without movement or extra
   g.enemyTacticalManeuver(e, h);
   // A naturally lit target is not needed; the held torch already provides light,
   // so create the printed temporary field explicitly to exercise its expiry.
-  g.createSurface("light", [{ x: h.x, z: h.z }, { x: e.x, z: e.z }], e, 10);
+  g.createSurface(
+    "light",
+    [
+      { x: h.x, z: h.z },
+      { x: e.x, z: e.z },
+    ],
+    e,
+    10,
+  );
   g.map.zones.at(-1).npcUntilTurn = 2;
   assert.equal(h.torch.lit, false);
   e.powerTurn = 2;
@@ -453,28 +461,55 @@ test("expiring creature light relights a readied torch without movement or extra
 });
 
 test("a readied torch lights an engaged enemy beyond the doorway and douses when the fight leaves darkness", () => {
-  const {g,e}=combat("grave-wisp"), h=g.party[0];
-  Object.assign(h,{x:5,z:5});
-  Object.assign(e,{x:7,z:5});
-  g.map.lights=[{x:5,z:5,radius:1}];
-  h.preview.inventory.items.forEach(i=>i.held=false);
+  const { g, e } = combat("grave-wisp"),
+    h = g.party[0];
+  Object.assign(h, { x: 5, z: 5 });
+  Object.assign(e, { x: 7, z: 5 });
+  g.map.lights = [{ x: 5, z: 5, radius: 1 }];
+  h.preview.inventory.items.forEach((i) => (i.held = false));
   g.syncTorches();
-  h.torch.held=true;
+  h.torch.held = true;
   g.syncTorches();
-  assert.equal(h.torch.lit,true);
-  assert.equal(g.heroCanSee(h,e),true);
-  Object.assign(e,{x:6,z:5});
+  assert.equal(h.torch.lit, true);
+  assert.equal(g.heroCanSee(h, e), true);
+  Object.assign(e, { x: 6, z: 5 });
   g.syncTorches();
-  assert.equal(h.torch.lit,false);
+  assert.equal(h.torch.lit, false);
 });
 
 test("a spider's Web Cast applies Slowed without inflicting damage or stalling the encounter", () => {
-  const {g,e}=combat("giant-spider");
-  const h=g.party[0];
-  Object.assign(h,{x:5,z:5});
-  e.aiState.action="Web cast";
-  const before=h.survival.hp;
-  g.resolveEnemyHit(e,h);
-  assert.equal(h.survival.hp,before);
-  assert.ok(h.conditions.some(c=>c.key==="slowed"));
+  const { g, e } = combat("giant-spider");
+  const h = g.party[0];
+  Object.assign(h, { x: 5, z: 5 });
+  e.aiState.action = "Web cast";
+  const before = h.survival.hp;
+  g.resolveEnemyHit(e, h);
+  assert.equal(h.survival.hp, before);
+  assert.ok(h.conditions.some((c) => c.key === "slowed"));
+});
+
+test("a hunter chooses a vulnerable caster over a healthy nearby defender", () => {
+  const { g, e } = combat("crypt-ghoul");
+  Object.assign(e, { x: 5, z: 5 });
+  const [tank, , , caster] = g.party;
+  Object.assign(tank, { x: 6, z: 5 });
+  Object.assign(caster, { x: 8, z: 5 });
+  caster.survival.hp = 2;
+  assert.equal(g.enemyTarget(e), caster);
+});
+
+test("a pack follows a recent sighting around a corner when the quarry breaks line of sight", () => {
+  const { g, e } = combat("wolf");
+  Object.assign(e, { x: 4, z: 5 });
+  const ally = enemy(g, "wolf", "scout", 8, 5);
+  ally.aiState.lastSeen = { x: 9, z: 5, round: g.encounter.round };
+  g.enemies.push(ally);
+  g.map.obstacles["6,5"] = true;
+  const path = g.enemyPursuit(e);
+  assert.ok(path.length);
+  assert.ok(path.every((p) => !g.map.obstacles[key(p.x, p.z)]));
+  assert.ok(
+    distance(path.at(-1), ally.aiState.lastSeen) <
+      distance(e, ally.aiState.lastSeen),
+  );
 });

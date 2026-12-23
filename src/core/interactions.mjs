@@ -173,9 +173,14 @@ export const interactionMethods = {
     if (reason) throw new Error(reason);
     this.pendingInteraction = null;
     if (id.startsWith("vault:")) return this.workVault(item);
-    if (item.kind === "spring") return this.emit("camp-open");
-    if (item.kind === "entrance") return this.extract();
-    if (item.kind === "descent") return this.deeper();
+    if (item.kind === "spring") {
+      this.emit("sound", {kind:"drip"});
+      return this.emit("camp-open");
+    }
+    if (item.kind === "entrance" || item.kind === "descent") {
+      this.emit("sound", {kind:"stair"});
+      return item.kind === "entrance" ? this.extract() : this.deeper();
+    }
     if (item.kind === "coffer" && item.source.opened) return;
     if (item.kind === "cache") item.source.recovered = true;
     else item.source.opened = true;

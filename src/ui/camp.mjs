@@ -65,7 +65,7 @@ function townCampScreen({ root, game, close, attempt }) {
     }
     const clock = game.clock(),
       reason = game.sleepReason();
-    root.innerHTML = `<div class="veil"><section class="camp-window" role="dialog" aria-label="Camp and supplies"><header><div><span class="eyebrow">${game.mode === "town" ? "THE WAYFARER’S REST" : "A CIRCLE OF LIGHT"}</span><h2>Camp & supplies</h2></div><button class="icon-button close" aria-label="Close">${icon("close")}</button></header><div class="camp-clock"><b>Day ${clock.day}</b><span>${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}</span><small>Time passes while travelling, fighting and working.</small></div><div class="camp-party">${game.party
+    root.innerHTML = `<div class="veil"><section class="camp-window" role="dialog" aria-label="Camp and supplies"><header><div><span class="eyebrow">${game.mode === "town" ? "THE WAYFARER’S REST" : "A CIRCLE OF LIGHT"}</span><h2>Camp & supplies</h2></div><button class="icon-button close" aria-label="Close">${icon("close")}</button></header><div class="camp-clock"><b>Day ${clock.day}</b><span>${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}</span></div><div class="camp-party">${game.party
       .map((h) => {
         const i = game.party.indexOf(h);
         const n = game.needs(h),
@@ -82,11 +82,11 @@ function townCampScreen({ root, game, close, attempt }) {
             return `<div><small>${name}</small><b>${items.length ? items.map((x) => (game.supplyValue(h, x) ? supplyLabel(game.supplyValue(h, x)) : "Empty")).join(" · ") : "None"}</b></div>`;
           })
           .join("");
-        return `<article class="camp-hero"><h3>${esc(h.name)}</h3><p class="${n.fatigue || n.hungry || n.thirsty ? "needs-warning" : ""}">${Math.floor(n.awake / 3600)}h awake${n.fatigue ? ` · Fatigue ${n.fatigue}` : " · Rested"}${n.hungry ? " · Hungry" : ""}${n.thirsty ? " · Thirsty" : ""}</p><div class="supply-meter">${supplies}</div><p>${h.torch?.held ? (h.torch.lit ? "Torch burning" : "Torch ready · automatically doused in light") : "Torch stowed"} · ${game.freeHands(h)} free hands</p><button data-torch="${i}" ${reason || sleeping ? "disabled" : ""} title="${esc(reason)}">${h.torch?.held ? "Stow torch" : "Ready torch"}</button>${h.preview.state.abilities.includes("ability-lantern-in-the-palm") ? `<button data-lantern="${i}" ${game.lanternReason(i) || sleeping ? "disabled" : ""}>${h.lantern ? "End magical light" : "Lantern in the Palm"}</button>` : ""}${reason ? `<small class="cost-note">${esc(reason)}</small>` : ""}${game.mode === "town" ? `<button data-water="${i}" ${sleeping || !h.preview.inventory.items.some((x) => x.catalogId === "item-water-flask") ? "disabled" : ""}>Refill water at the well</button>` : ""}</article>`;
+        return `<article class="camp-hero"><h3>${esc(h.name)}</h3><p>HP ${h.survival.hp}/${h.survival.maxHp}${h.preview.summary.maximumSp !== undefined ? ` · SP ${h.sp}/${h.preview.summary.maximumSp}` : ""}</p><p class="${n.fatigue || n.hungry || n.thirsty ? "needs-warning" : ""}">${Math.floor(n.awake / 3600)}h awake${n.fatigue ? ` · Fatigue ${n.fatigue}` : " · Rested"}${n.hungry ? " · Hungry" : ""}${n.thirsty ? " · Thirsty" : ""}</p><div class="supply-meter">${supplies}</div><details><summary>Lighting</summary><p>${h.torch?.held ? (h.torch.lit ? "Torch burning" : "Torch ready · automatically doused in light") : "Torch stowed"} · ${game.freeHands(h)} free hands</p><button data-torch="${i}" ${reason || sleeping ? "disabled" : ""} title="${esc(reason)}">${h.torch?.held ? "Stow torch" : "Ready torch"}</button>${h.preview.state.abilities.includes("ability-lantern-in-the-palm") ? `<button data-lantern="${i}" ${game.lanternReason(i) || sleeping ? "disabled" : ""}>${h.lantern ? "End magical light" : "Lantern in the Palm"}</button>` : ""}${reason ? `<small class="cost-note">${esc(reason)}</small>` : ""}</details>${game.mode === "town" ? `<button data-water="${i}" ${sleeping || !h.preview.inventory.items.some((x) => x.catalogId === "item-water-flask") ? "disabled" : ""}>Refill water at the well</button>` : ""}</article>`;
       })
       .join(
         "",
-      )}</div><div class="camp-rest"><div><h3>${sleeping ? `Sleeping · ${hours}/8 hours` : "Rest until ready"}</h3><p>Eight hours of sleep clears fatigue. Food, water and lighting supplies are preserved while resting. Sleep restores 2 HP per hour without restoring Grit or removing wounds.</p>${reason ? `<p class="cost-note">${esc(reason)}</p>` : ""}</div><button id="sleep" class="primary" ${!sleeping && reason ? "disabled" : ""}>${sleeping ? "Wake the company" : "Sleep for 8 hours"}</button></div><footer>Torches occupy a hand. Campfires do not consume lighting supplies. Automatic dousing preserves the remaining burn time. Fatigue begins after 16 hours awake.</footer></section></div>`;
+      )}</div><div class="camp-rest"><div><h3>${sleeping ? `Sleeping · ${hours}/8 hours` : "Rest until ready"}</h3><p>Sleep to recover health, spell points and fatigue. Provisions are preserved.</p>${reason ? `<p class="cost-note">${esc(reason)}</p>` : ""}</div><button id="sleep" class="primary" ${!sleeping && reason ? "disabled" : ""}>${sleeping ? "Wake the company" : "Sleep for 8 hours"}</button></div></section></div>`;
     root.querySelector(".close").onclick = close;
     root.querySelectorAll("[data-torch]").forEach(
       (b) =>
@@ -170,7 +170,8 @@ function dungeonCampScreen({
     running = false,
     disposed = false,
     total = 8,
-    storesOpen = false;
+    storesOpen = false,
+    advancedOpen = false;
   let order = [
     ...(game.campCanResume()
       ? (game.campaign.camp.order ?? game.party.map((h) => h.heroId))
@@ -207,7 +208,7 @@ function dungeonCampScreen({
       if (game.campCanResume()) game.updateCampDuties(assignments, targets);
     }
   }
-  root.innerHTML = `<div class="veil camp-veil"><section class="dungeon-camp" role="dialog" aria-modal="true" aria-label="Dungeon camp"><header><div><span class="eyebrow">BENEATH THE LAST LIGHT</span><h2>A circle in the dark</h2></div><button class="icon-button camp-close" aria-label="Close camp">${icon("close")}</button></header><div class="camp-landscape"><canvas aria-label="Animated company campsite"></canvas></div><div class="camp-plan"></div></section></div>`;
+  root.innerHTML = `<div class="veil camp-veil"><section class="dungeon-camp" role="dialog" aria-modal="true" aria-label="Dungeon camp"><header><div><h2>Make camp</h2></div><button class="icon-button camp-close" aria-label="Close camp">${icon("close")}</button></header><div class="camp-landscape"><canvas aria-label="Animated company campsite"></canvas></div><div class="camp-plan"></div></section></div>`;
   root.querySelector(".camp-close").onclick = close;
   const disposeBackdrop = campBackdrop(
     root.querySelector("canvas"),
@@ -292,7 +293,7 @@ function dungeonCampScreen({
     const orderedParty = order.map((id) =>
       game.party.find((h) => h.heroId === id),
     );
-    const supplyOverview = `<details class="camp-stocks" aria-label="Character supplies" ${storesOpen ? "open" : ""}><summary class="camp-forecast-heading"><span class="eyebrow">COMPANY STORES & WORK ORDER</span><small>Expand to inspect companions and change camp order</small></summary><div class="camp-character-stores">${orderedParty
+    const supplyOverview = `<details class="camp-stocks" aria-label="Character supplies" ${storesOpen ? "open" : ""}><summary class="camp-forecast-heading"><span class="eyebrow">Supplies & order</span></summary><div class="camp-character-stores">${orderedParty
       .map(
         (h, position) =>
           `<article data-store-hero="${h.heroId}"><header class="camp-store-hero">${portrait ? `<img src="${portrait(h)}" alt="${esc(h.name)}">` : ""}<div><h4>${esc(h.name)}</h4><span>Camp order ${position + 1}</span></div><div class="camp-order-controls"><button data-camp-order="${position}" data-step="-1" aria-label="Move ${esc(h.name)} earlier" ${camp || running || position === 0 ? "disabled" : ""}>↑</button><button data-camp-order="${position}" data-step="1" aria-label="Move ${esc(h.name)} later" ${camp || running || position === order.length - 1 ? "disabled" : ""}>↓</button></div></header>${CAMP_SUPPLIES.filter(
@@ -311,17 +312,14 @@ function dungeonCampScreen({
       camp ? camp.total - camp.elapsed : total,
       camp ?? game.active,
     );
-    host.innerHTML = `<div class="camp-plan-top"><div><span class="eyebrow">${last?.status === "complete" && !camp ? "CAMP COMPLETE" : camp?.status === "interrupted" ? "WATCH INTERRUPTED" : "REST & RECOVERY"}</span><h3>${camp ? `Hour ${elapsed} of ${camp.total}` : "Plan the watch"}</h3><p>Choose two tasks for each companion. Resting uses no food, water or lighting supplies.</p></div><label>Camp length<select id="camp-length" ${camp ? "disabled" : ""}>${Array.from(
-      { length: 89 },
-      (_, i) => i + 8,
-    )
+    host.innerHTML = `<div class="camp-plan-top"><div><h3>${camp ? `Hour ${elapsed} of ${camp.total}` : "Choose two tasks per hero"}</h3><p>${camp?.status === "interrupted" ? "The watch was interrupted." : "Each hero rests between duties."}</p></div><label>Camp length<select id="camp-length" ${camp ? "disabled" : ""}>${[...new Set([8, 12, 16, 24, 48, 96, total])].sort((a,b)=>a-b)
       .map(
         (h) =>
           `<option value="${h}" ${h === total ? "selected" : ""}>${h} hours</option>`,
       )
       .join(
         "",
-      )}</select></label><button id="camp-until-healed" ${camp ? "disabled" : ""}>Plan until HP recovered</button></div><div class="camp-danger">${fiercenessIndicator(danger)}<p><b>Enemies may interrupt the camp</b> over ${camp ? camp.total - camp.elapsed : total} ${camp ? "remaining " : ""}hours${danger.warning ? " · Leaf Listener reduces risk" : ""}. Watch duties affect ambush detection.</p></div>${supplyOverview}<div class="camp-ingredients"><span>Basic camp tasks need no ingredients. Training helps; success is uncertain.</span><button id="camp-supplies" ${running ? "disabled" : ""}>Manage supplies</button></div><div class="camp-rota-heading"><span>COMPANION</span><span>FIRST TASK</span><span>SECOND TASK</span></div><div class="camp-rota">${orderedParty
+      )}</select></label><button id="camp-until-healed" ${camp ? "disabled" : ""}>Until healed</button></div><div class="camp-danger">${fiercenessIndicator(danger)}<p>Enemies may interrupt the camp · ${camp ? camp.total - camp.elapsed : total}h${danger.warning ? " · Leaf Listener reduces risk" : ""}</p></div><div class="camp-compact-tools"><button id="camp-supplies" ${running ? "disabled" : ""}>Manage supplies</button><label><input type="checkbox" id="camp-advanced" ${advancedOpen ? "checked" : ""}> Choose supply recipients</label></div><div class="camp-rota-heading"><span>COMPANION</span><span>FIRST TASK</span><span>SECOND TASK</span></div><div class="camp-rota">${orderedParty
       .map((h) => {
         const i = game.party.indexOf(h);
         const activity = camp
@@ -340,10 +338,14 @@ function dungeonCampScreen({
           0,
           (forecast?.high[i].survival.hp ?? h.survival.hp) - h.survival.hp,
         );
+        const lowStores = BASIC_SUPPLIES.filter(spec =>
+          h.preview.inventory.items.some(item => item.carried && item.catalogId === spec.item) &&
+          !h.preview.inventory.items.some(item=>item.carried && item.catalogId===spec.item && game.supplyValue(h,item)>4)
+        ).map(spec=>spec.name);
         const careSummary = injured
-          ? `<small class="camp-health">Expected healing: ${low === high ? low : `${low}–${high}`} HP</small>`
+          ? `<small class="camp-health">Expected healing: +${low === high ? low : `${low}–${high}`} HP</small>`
           : "";
-        return `<article class="camp-member ${camp && period.worker === h ? "on-watch" : ""}"><div class="camp-member-title"><span class="camp-number">${String(i + 1).padStart(2, "0")}</span>${portrait ? `<img class="camp-task-portrait" src="${portrait(h)}" alt="">` : ""}<div><h3>${esc(h.name)}</h3><small>${esc(activity)}</small>${careSummary}</div></div>${[
+        return `<article class="camp-member ${camp && period.worker === h ? "on-watch" : ""}"><div class="camp-member-title">${portrait ? `<img class="camp-task-portrait" src="${portrait(h)}" alt="">` : ""}<div><h3>${esc(h.name)}</h3><small>HP ${h.survival.hp}/${h.survival.maxHp}${h.preview.summary.maximumSp !== undefined ? ` · SP ${h.sp}/${h.preview.summary.maximumSp}` : ""}${activity ? ` · ${esc(activity)}` : ""}</small>${careSummary}${lowStores.length ? `<small class="camp-low-stores">Low: ${esc(lowStores.join(", "))}</small>` : ""}</div></div>${[
           0, 1,
         ]
           .map((slot) => {
@@ -396,30 +398,34 @@ function dungeonCampScreen({
                 : [];
             const supplySelect =
               spec && !projectPlan?.water
-                ? `<select data-supply-target="${h.heroId}" data-target-slot="${slot}" aria-label="${esc(h.name)} supply recipient ${slot + 1}" ${running ? "disabled" : ""}><option value="">Automatic · lowest supply</option>${supplyOptions.map((r) => `<option value="${r.hero}|${r.itemId ?? "new"}" ${target?.heroId === r.hero && target?.supplyId === (r.itemId ?? "new") ? "selected" : ""}>${esc(r.name)} · ${r.missing ? "New supply" : r.before ? `d${r.before}` : "Empty"}</option>`).join("")}</select>`
+                ? `<select ${advancedOpen || target?.supplyId ? "" : "hidden"} data-supply-target="${h.heroId}" data-target-slot="${slot}" aria-label="${esc(h.name)} supply recipient ${slot + 1}" ${running ? "disabled" : ""}><option value="">Automatic · lowest supply</option>${supplyOptions.map((r) => `<option value="${r.hero}|${r.itemId ?? "new"}" ${target?.heroId === r.hero && target?.supplyId === (r.itemId ?? "new") ? "selected" : ""}>${esc(r.name)} · ${r.missing ? "New supply" : r.before ? supplyLabel(r.before) : "Empty"}</option>`).join("")}</select>`
                 : "";
             const preview =
               projectPlan && !projectPlan.reason
-                ? `May replenish ${projectPlan.row.name}'s ${projectPlan.spec.name.toLowerCase()}. No ingredients required.`
+                ? `May replenish ${projectPlan.row.name}'s ${projectPlan.spec.name.toLowerCase()}`
                 : "";
-            return `<label class="camp-duty"><span title="${esc(desc.detail)}">Task ${slot + 1}</span><select data-camp-hero="${h.heroId}" data-camp-slot="${slot}" aria-label="${esc(h.name)} duty ${slot + 1}" ${running || h.survival.status !== "active" ? "disabled" : ""}>${CAMP_DUTIES.map((d) => `<option value="${d.id}" ${d.id === duty ? "selected" : ""}>${d.name}</option>`).join("")}</select>${patientSelect}${supplySelect}${preview ? `<small class="camp-project-preview">${esc(preview)}</small>` : ""}${warning ? `<small class="camp-duty-warning">${esc(warning)}</small>` : ""}</label>`;
+            return `<label class="camp-duty"><span class="camp-duty-label" title="${esc(desc.detail)}">Task ${slot + 1}</span><select data-camp-hero="${h.heroId}" data-camp-slot="${slot}" aria-label="${esc(h.name)} duty ${slot + 1}" ${running || h.survival.status !== "active" ? "disabled" : ""}>${CAMP_DUTIES.map((d) => `<option value="${d.id}" ${d.id === duty ? "selected" : ""}>${d.name}</option>`).join("")}</select>${patientSelect}${supplySelect}${preview ? `<small class="camp-project-preview">${esc(preview)}</small>` : ""}${warning ? `<small class="camp-duty-warning">${esc(warning)}</small>` : ""}</label>`;
           })
           .join("")}</article>`;
       })
       .join(
         "",
-      )}</div><div class="camp-progress"><progress value="${elapsed}" max="${total}" aria-label="Camp hours completed"></progress><span role="status">${running ? "The watch is passing…" : camp ? "Camp paused · resume when ready" : "Wandering creatures can interrupt any hour, even on a cleared floor."}</span></div><div class="camp-journal" aria-label="Camp journal" aria-live="polite">${(
+      )}</div>${supplyOverview}<div class="camp-progress" ${camp || running ? "" : "hidden"}><progress value="${elapsed}" max="${total}" aria-label="Camp hours completed"></progress><span role="status">${running ? "The watch is passing…" : camp ? "Camp paused · resume when ready" : "Ready to rest"}</span></div><div class="camp-journal" aria-label="Camp journal" aria-live="polite">${(
       last?.events ?? []
     )
       .slice(-1)
       .map((e) => `<p>${esc(e)}</p>`)
       .join(
         "",
-      )}</div><footer><div><small>${esc(reason || "Choose tasks and companions; the company handles the rest.")}</small><small>Closing pauses the camp. Completed hours, supplies and healing are saved.</small></div><button id="camp-break" ${!camp ? "disabled" : ""}>Break camp</button><button id="camp-hour" ${reason || running ? "disabled" : ""}>Advance one hour</button><button id="camp-run" class="primary" ${reason ? "disabled" : ""}>${running ? "Pause" : camp ? "Continue camp" : "Make camp"}</button></footer>`;
+      )}</div><footer><div><small>${esc(reason || (camp ? "Closing pauses camp." : "Rest preserves provisions."))}</small></div><button id="camp-break" ${!camp ? "disabled" : ""}>Break camp</button><button id="camp-hour" ${reason || running ? "disabled" : ""}>One hour</button><button id="camp-run" class="primary" ${reason ? "disabled" : ""}>${running ? "Pause" : camp ? "Continue camp" : "Make camp"}</button></footer>`;
     host.querySelector(".camp-stocks").ontoggle = (e) => {
       if (e.target.isConnected) storesOpen = e.target.open;
     };
     host.querySelector("#camp-supplies").onclick = () => supplies?.();
+    host.querySelector("#camp-advanced").onchange = e => {
+      advancedOpen = e.target.checked;
+      draw();
+    };
     host.querySelector("#camp-length").onchange = (e) => {
       total = +e.target.value;
       draw();

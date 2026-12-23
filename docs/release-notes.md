@@ -1,3 +1,13 @@
+**v0.10.3 — Into the Gloom**
+
+- Slower Atlas training. Level 2 now takes 800 XP, with the multiplier tapering from fourfold to twofold by level 50. Existing heroes keep their earned progress.
+- Camp opens with two duties per companion, current HP/SP, expected healing and low-supply notices. Supplies, work order and specific recipients are available as needed.
+- Torches illuminate five bright squares, then fade to darkness at twelve squares. Dim light affects accuracy.
+- Creatures pursue recently seen quarry around corners, choose attacks against vulnerable defenses and adjust their attacks when the intended target becomes unreachable.
+- Original runtime sound effects cover footsteps, weapons, shield clashes, healing and elemental spells, nearby creatures, drips, flame crackle, locks, chests, bells, traps and stairs. Use Sound to control their volume.
+
+---
+
 **v0.10.2 — The Long Descent**
 
 - Atlas heroes catch their breath after a victory and regain up to 2 SP, up to half their spell pool. Camping and the inn can restore the rest.

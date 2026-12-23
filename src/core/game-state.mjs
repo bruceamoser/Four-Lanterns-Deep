@@ -20,7 +20,7 @@ export function validateGameState(campaign) {
     if (d.creatures !== undefined && (!d.creatures || Array.isArray(d.creatures) || typeof d.creatures !== "object" || Object.values(d.creatures).some(row => !row || ![row.actions,row.drops].every(list => Array.isArray(list) && list.every(v => typeof v === "string")))))
       throw new Error("Invalid creature observations.");
   }
-  if (campaign.xpCurve !== undefined && ![1, 2, 3].includes(campaign.xpCurve))
+  if (campaign.xpCurve !== undefined && ![1, 2, 3, 4].includes(campaign.xpCurve))
     throw new Error("Invalid XP curve.");
   if (
     campaign.challenge !== undefined &&
@@ -153,6 +153,9 @@ export function validateGameState(campaign) {
         (ai.anchor !== undefined &&
           (!Number.isSafeInteger(ai.anchor?.x) ||
             !Number.isSafeInteger(ai.anchor?.z))) ||
+        (ai.lastSeen !== undefined &&
+          (!Number.isSafeInteger(ai.lastSeen?.x) || !Number.isSafeInteger(ai.lastSeen?.z) ||
+           !nonnegative(ai.lastSeen?.round))) ||
         [ai.action, ai.target, ai.evade].some(
           (s) => s != null && (typeof s !== "string" || s.length > 120),
         ) ||

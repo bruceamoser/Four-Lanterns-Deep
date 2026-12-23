@@ -92,6 +92,7 @@ function sums() {
 }
 function snapshot() {
   return {
+    experience: g.party.map(h=>({xp:h.xp,earnedLevel:h.earnedLevel})),
     vitals: g.party.map((h) => [h.survival.hp, h.sp, h.survival.gritAvailable]),
     stores: Object.fromEntries(
       BASIC_SUPPLIES.map((s) => [

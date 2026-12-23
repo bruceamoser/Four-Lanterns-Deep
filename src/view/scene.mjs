@@ -6,7 +6,8 @@ import { battlefieldViewMethods } from "./battlefield.mjs";
 import { traitsOf } from "../core/ancestry-game.mjs";
 import {
   partyCanSee,
-  illuminated,
+  torchlight,
+  TORCH_DIM_RANGE,
   naturallyLit,
   terrainVisible,
 } from "../core/lighting.mjs";
@@ -919,7 +920,9 @@ export class Scene {
       const v = terrainVisible(this.map, party, p);
       if (v) seen[key(p.x, p.z)] = true;
       const explored = seen[key(p.x, p.z)];
-      const c = new T.Color(v ? 0xffffff : explored ? 0x444d55 : 0x020407);
+      const brightness = v ? Math.max(0.18, torchlight(this.map, party, p)) : 0;
+      const c = new T.Color(explored ? 0x444d55 : 0x020407);
+      if (v) c.lerp(new T.Color(0xffffff), brightness);
       this.floor.setColorAt(i, c);
       for (const mesh of this.tilesDetail ?? []) mesh.setColorAt(i, c);
     });
@@ -946,7 +949,7 @@ export class Scene {
       obj.visible = !!this.map.knownInteractions[item.id];
     }
     for (const e of this.entities.values()) {
-      e.lighting.setIlluminated(illuminated(this.map, party, e.data));
+      e.lighting.setIlluminated(torchlight(this.map, party, e.data));
       if (e.isEnemy)
         e.group.visible =
           (e.data.hp > 0 || e.pendingImpacts > 0 || e.deathGrace > 0) &&
@@ -972,7 +975,8 @@ export class Scene {
           e.torchFlame.getWorldPosition(e.torchLight.position);
           e.group.worldToLocal(e.torchLight.position);
         } else e.torchLight.position.set(0, 1.65, 0);
-        e.torchLight.distance = (e.data.torch?.lit ? 5.8 : 3.4) * TILE;
+        e.torchLight.distance = (e.data.torch?.lit ? TORCH_DIM_RANGE : 3.4) * TILE;
+        e.torchLight.decay = e.data.torch?.lit ? 1.6 : 2;
         e.torchLight.intensity =
           e.data.torch?.lit || e.data.lantern || equipmentLight(e.data)
             ? 24 + Math.sin(t * 11) * 2 + Math.sin(t * 17)
