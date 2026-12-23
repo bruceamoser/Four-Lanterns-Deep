@@ -1,0 +1,22 @@
+name: Request a feature
+description: Propose a specific change to the game, its controls or the player guides.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Still working out the idea? [Talk it over in Discussions](https://github.com/bruceamoser/Four-Lanterns-Deep/discussions/categories/ideas).
+  - type: textarea
+    id: situation
+    attributes:
+      label: What are you trying to do?
+      description: Describe a moment in the game where this would help.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you change?
+      description: Give an example of what the player would see or do.
+    validations:
+      required: true

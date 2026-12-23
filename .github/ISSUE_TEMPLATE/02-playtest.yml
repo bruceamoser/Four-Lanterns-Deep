@@ -1,0 +1,24 @@
+name: Share a beta playtest
+description: Tell us where a descent got interesting, confusing or too punishing.
+labels: ["playtest"]
+body:
+  - type: input
+    id: run
+    attributes:
+      label: Which expedition did you play?
+      description: Include the game version, difficulty, floors and party roles you remember.
+      placeholder: "0.10.2, floors 11–15, a fighter, an archer and two casters"
+    validations:
+      required: true
+  - type: textarea
+    id: choice
+    attributes:
+      label: What happened?
+      description: Pick a moment. What made you press on, camp, head back to Greyhaven or stop playing?
+    validations:
+      required: true
+  - type: textarea
+    id: changes
+    attributes:
+      label: What would you keep or change?
+      description: Mention any controls or text that got in your way. Please keep save files and personal details private.
