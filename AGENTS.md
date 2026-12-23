@@ -12,6 +12,10 @@ Bruce authorized self-review and merging passing PRs on November 5, 2026. Review
 
 On Ubuntu, native launch regression checks must also match the user terminal AppArmor context (`aa-exec -p unconfined`). The desktop agent profile can allow user namespaces and hide SUID/path-with-spaces failures. Keep sandboxing enabled; the launcher stages a space-free per-user runtime.
 
+## Publisher website
+
+When releasing a build, review the public Four Lanterns Deep guide at https://omniscientforge.com/lanterns/. Update the Omniscient Forge repository when gameplay or supported platforms change the description. Keep the download link on GitHub’s `/releases/latest` endpoint, which follows the published latest release automatically. Follow `docs/releases.md` for the website checkout and deployment.
+
 ## Cross-machine local progress (required)
 
 Execute locally; GitHub is the transport for source and explicit project memory. At the start of each session, read `docs/work-progress/current.md`, `docs/work-progress/README.md`, the newest dated handoff (excluding TEMPLATE), `decisions.md` and `machines.md` in that folder. Follow their linked feature docs as relevant. Treat chat history and handoff claims as context to verify against code and Git, not proof of current state.
