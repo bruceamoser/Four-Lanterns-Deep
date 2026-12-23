@@ -223,6 +223,8 @@ function dungeonCampScreen({
   }
   function draw() {
     if (disposed) return;
+    // Capture the live disclosure state before replacing its DOM.
+    storesOpen = host.querySelector(".camp-stocks")?.open ?? storesOpen;
     const report = game.campaign.camp?.report;
     if (report?.end && !report.acknowledged) {
       campResults(
@@ -418,9 +420,6 @@ function dungeonCampScreen({
       .join(
         "",
       )}</div><footer><div><small>${esc(reason || (camp ? "Closing pauses camp." : "Rest preserves provisions."))}</small></div><button id="camp-break" ${!camp ? "disabled" : ""}>Break camp</button><button id="camp-hour" ${reason || running ? "disabled" : ""}>One hour</button><button id="camp-run" class="primary" ${reason ? "disabled" : ""}>${running ? "Pause" : camp ? "Continue camp" : "Make camp"}</button></footer>`;
-    host.querySelector(".camp-stocks").ontoggle = (e) => {
-      if (e.target.isConnected) storesOpen = e.target.open;
-    };
     host.querySelector("#camp-supplies").onclick = () => supplies?.();
     host.querySelector("#camp-advanced").onchange = e => {
       advancedOpen = e.target.checked;
