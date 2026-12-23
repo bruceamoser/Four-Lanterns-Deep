@@ -1,0 +1,32 @@
+name: Request to join as a contributor
+description: Find a first task, offer ongoing help or ask for repository access.
+labels: ["contributor request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can already playtest, open issues and submit pull requests from a fork. [Read the contributor guide](https://github.com/bruceamoser/Four-Lanterns-Deep/blob/main/CONTRIBUTING.md).
+
+        This request is public. Your GitHub username is enough. Leave out contact details and private work. Bruce reviews requests individually. Submitting this form grants no permissions.
+  - type: dropdown
+    id: role
+    attributes:
+      label: How would you like to join?
+      options:
+        - Help me find a first task
+        - I would like to help regularly
+        - I need collaborator access for a specific responsibility
+    validations:
+      required: true
+  - type: textarea
+    id: interests
+    attributes:
+      label: What would you like to work on?
+      description: Tell us what interests you, from playtesting and accessibility to rules, writing, art or code. If you need access, explain which task requires it.
+    validations:
+      required: true
+  - type: input
+    id: example
+    attributes:
+      label: Related issue, pull request or public example (optional)
+      description: New contributors are welcome without a portfolio.

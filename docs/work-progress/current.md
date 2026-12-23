@@ -1,5 +1,9 @@
 # Current working progress
 
+## December 23 — Public beta community
+
+[PR #219](https://github.com/bruceamoser/Four-Lanterns-Deep/pull/219) adds issue forms and a [contributor guide](../../CONTRIBUTING.md). Discussions and private security reporting are live. Check the [contributor request queue](https://github.com/bruceamoser/Four-Lanterns-Deep/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22contributor%20request%22) for offers of help. [Community handoff](handoffs/2026-12-23-community.md). No change to the game or release.
+
 ## November 28 — The Long Descent, 0.10.2
 
 [Four Lanterns Deep 0.10.2 — The Long Descent](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/tag/v0.10.2) is public and latest. All three finished installer tests passed, all eleven asset digests matched and the previous AppImage downloaded the new version through its public feed. The release was qualified in four-hero runs on floors 1–5, 11–15 and 26–30. Fresh seeds confirm ammunition drives most press-on camps and level 50 remains the hardest band. The per-floor tables separate completed camps, interruptions, deaths and actual Greyhaven visits. [Results](../expedition-attrition.md) · [Release handoff](handoffs/2026-11-28-expedition-attrition.md).

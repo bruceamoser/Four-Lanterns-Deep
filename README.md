@@ -8,9 +8,13 @@ A desktop, single-player, 3D isometric dungeon-delving RPG for four heroes, base
 
 **v0.10.0 — The Living Atlas.** Follow 55 seven-stage technique arms across the disciplines, or study sections from 29 spellbooks. Each learned page goes straight into that hero’s personal book. Train through 100 levels in Greyhaven. [Atlas and progression](docs/linear-atlas.md)
 
-## Working across local computers
+## Join the public beta
 
-Shared Codex instructions live in [AGENTS.md](AGENTS.md). Say **“Pull the repo and get the latest working progress”** to resume, or **“Save working progress so I can switch machines”** to checkpoint. See the [local handoff process](docs/work-progress/README.md) and [current progress](docs/work-progress/current.md). Code and explicit project knowledge travel through GitHub; work executes locally.
+[Download for Windows or Linux](https://github.com/bruceamoser/Four-Lanterns-Deep/releases/latest) · [Read the player guide](https://omniscientforge.com/lanterns/) · [Ask a question](https://github.com/bruceamoser/Four-Lanterns-Deep/discussions/categories/q-a)
+
+What made you turn back to Greyhaven? [Share a playtest](https://github.com/bruceamoser/Four-Lanterns-Deep/issues/new?template=02-playtest.yml), [report a bug](https://github.com/bruceamoser/Four-Lanterns-Deep/issues/new?template=01-bug.yml) or [suggest a feature](https://github.com/bruceamoser/Four-Lanterns-Deep/issues/new?template=03-feature.yml). You can also compare party builds and talk through ideas in [Discussions](https://github.com/bruceamoser/Four-Lanterns-Deep/discussions).
+
+**[Request to join as a contributor](https://github.com/bruceamoser/Four-Lanterns-Deep/issues/new?template=04-contributor.yml)** if you want help finding a task or would like an ongoing role. You can also [pick a first issue](https://github.com/bruceamoser/Four-Lanterns-Deep/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) and send a pull request from your fork. [Contributor guide](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md) · [Private security reports](SECURITY.md)
 
 ## Download and install
 
@@ -86,3 +90,7 @@ The authoritative book and Foundry repositories are not modified. Source files a
 The product and repository are **Four Lanterns Deep**. Some installed filenames
 and the save directory retain legacy identifiers so upgrades preserve existing
 installs; see [release and migration documentation](docs/releases.md).
+
+## Working across local computers
+
+Shared Codex instructions live in [AGENTS.md](AGENTS.md). Say **“Pull the repo and get the latest working progress”** to resume, or **“Save working progress so I can switch machines”** to checkpoint. See the [local handoff process](docs/work-progress/README.md) and [current progress](docs/work-progress/current.md). Code and explicit project knowledge travel through GitHub; work executes locally.
